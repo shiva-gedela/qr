@@ -7,18 +7,20 @@ from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
 from apps.subscriptions import views as subscription_views
 from apps.core import views as core_views
-from apps.core.sitemaps import StaticViewSitemap, EventSitemap, BusinessSitemap, CitySitemap
+from apps.core.sitemaps import StaticViewSitemap, EventSitemap, BusinessSitemap, CreatorSitemap, CitySitemap
 
 sitemaps = {
     'static': StaticViewSitemap,
     'events': EventSitemap,
     'businesses': BusinessSitemap,
+    'creators': CreatorSitemap,
     'cities': CitySitemap,
 }
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('platform-admin/', include('apps.subscriptions.urls_admin')),
+    path('marketplace-admin/', include('apps.admin_dashboard.urls')),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
     path('robots.txt', core_views.robots_txt, name='robots_txt'),
     path('.well-known/assetlinks.json', core_views.assetlinks_json, name='assetlinks_json'),
@@ -28,6 +30,9 @@ urlpatterns = [
     path('events/', include('apps.events.urls')),
     path('business/', include('apps.business.urls')),
     path('b/', include('apps.business.urls_public')),
+    path('creators/', include('apps.creators.urls')),
+    path('marketplace/', include('apps.marketplace.urls')),
+    path('campaigns/', include('apps.campaigns.urls')),
     path('pricing/', subscription_views.pricing_view, name='pricing'),
     path('subscriptions/', include('apps.subscriptions.urls')),
     path('qr/', include('apps.qrcodes.urls')),
@@ -35,6 +40,18 @@ urlpatterns = [
     path('api/events/', include('apps.events.api_urls')),
     path('api/business/', include('apps.business.api_urls')),
     path('api/subscriptions/', include('apps.subscriptions.api_urls')),
+    path('api/creators/', include('apps.creators.api_urls')),
+    path('api/social-accounts/', include('apps.social_accounts.api_urls')),
+    path('api/marketplace/', include('apps.marketplace.api_urls')),
+    path('api/campaigns/', include('apps.campaigns.api_urls')),
+    path('api/collaborations/', include('apps.collaborations.api_urls')),
+    path('api/messaging/', include('apps.messaging.api_urls')),
+    path('api/reviews/', include('apps.reviews.api_urls')),
+    path('api/payments/', include('apps.payments.api_urls')),
+    path('api/payouts/', include('apps.payouts.api_urls')),
+    path('api/ai/', include('apps.ai_assistant.api_urls')),
+    path('api/notifications/', include('apps.notifications.api_urls')),
+    path('api/analytics/', include('apps.analytics.api_urls')),
     path('api/qr/', include('apps.qrcodes.api_urls')),
 ]
 

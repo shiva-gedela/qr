@@ -388,3 +388,68 @@ class BusinessAPITests(TestCase):
         self.assertEqual(cancel_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(cancel_resp.data['booking']['status'], 'cancelled')
 
+
+class BusinessAdvertiserPhase3Tests(TestCase):
+    """Phase 3 tests: Advertiser Dashboard, Business Plans, Verification & Anti-spoofing."""
+
+    def setUp(self):
+        from apps.subscriptions.services import seed_default_plans
+        seed_default_plans()
+        self.user = User.objects.create_user(
+            username='advertiser@example.com',
+            email='advertiser@example.com',
+            password='TestPassword@123',
+            city='Hyderabad',
+        )
+        self.biz = Business.objects.create(
+            owner=self.user,
+            name='Banjara Hills Bistro',
+            category='food',
+            city='Hyderabad',
+            state='Telangana',
+            verification_status='unverified',
+            is_verified=False,
+        )
+        self.api = APIClient()
+        self.web = Client()
+
+    def test_advertiser_dashboard_web(self):
+        self.web.force_login(self.user)
+        resp = self.web.get(reverse('advertiser_dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Banjara Hills Bistro')
+        self.assertContains(resp, 'Starter')
+        self.assertContains(resp, 'Growth')
+        self.assertContains(resp, 'Pro')
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_business)
+
+    def test_advertiser_dashboard_api(self):
+        self.api.force_authenticate(user=self.user)
+        resp = self.api.get(reverse('api_advertiser_dashboard'))
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data['stats']['business_count'], 1)
+        self.assertEqual(len(resp.data['plans']), 3)
+
+    def test_request_verification_and_block_spoofing(self):
+        self.api.force_authenticate(user=self.user)
+        # Attempt to spoof is_verified / is_featured via PATCH
+        patch_resp = self.api.patch(
+            reverse('api_business_detail', kwargs={'pk': self.biz.pk}),
+            {'is_verified': True, 'verification_status': 'verified', 'is_featured': True, 'gst_number': '36ABCDE1234F1Z5'},
+            format='json',
+        )
+        self.assertEqual(patch_resp.status_code, status.HTTP_200_OK)
+        self.biz.refresh_from_db()
+        self.assertFalse(self.biz.is_verified)
+        self.assertEqual(self.biz.verification_status, 'unverified')
+        self.assertFalse(self.biz.is_featured)
+        self.assertEqual(self.biz.gst_number, '36ABCDE1234F1Z5')
+
+        # Proper verification request sets pending
+        vr = self.api.post(reverse('api_business_request_verification', kwargs={'pk': self.biz.pk}))
+        self.assertEqual(vr.status_code, status.HTTP_200_OK)
+        self.biz.refresh_from_db()
+        self.assertEqual(self.biz.verification_status, 'pending')
+
+

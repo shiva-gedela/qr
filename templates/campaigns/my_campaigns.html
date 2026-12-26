@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}My Campaigns | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">My Campaigns</h1>
+    <a href="{% url 'campaign_create' %}" class="btn btn-primary rounded-pill btn-sm px-3">+ New Campaign</a>
+  </div>
+  <div class="row g-3">
+    {% for c in campaigns %}
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong>{{ c.title }}</strong>
+            <span class="badge bg-primary-subtle text-primary rounded-pill">{{ c.get_status_display }}</span>
+          </div>
+          <small class="text-muted mb-2">{{ c.business.name }} · ₹{{ c.budget|floatformat:0 }} · {{ c.target_location }}</small>
+          <a href="{% url 'campaign_detail' c.slug %}" class="small">Open campaign →</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="card border-0 shadow-sm rounded-4 p-4 text-muted">No campaigns created yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

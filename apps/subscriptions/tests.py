@@ -46,8 +46,12 @@ class SubscriptionsCoreTests(TestCase):
         )
 
     def test_default_plans_seeded(self):
-        """Verify the 4 default subscription tiers and entitlements."""
-        self.assertEqual(SubscriptionPlan.objects.count(), 4)
+        """Verify the 4 legacy plans plus 6 Creator/Business marketplace plans."""
+        self.assertEqual(SubscriptionPlan.objects.count(), 10)
+        self.assertEqual(SubscriptionPlan.objects.filter(audience='event').count(), 4)
+        self.assertEqual(SubscriptionPlan.objects.filter(audience='creator').count(), 3)
+        self.assertEqual(SubscriptionPlan.objects.filter(audience='business').count(), 3)
+
         free = SubscriptionPlan.objects.get(code='free')
         self.assertEqual(free.price, Decimal('0.00'))
         self.assertFalse(free.custom_qr_allowed)
@@ -61,6 +65,14 @@ class SubscriptionsCoreTests(TestCase):
         biz = SubscriptionPlan.objects.get(code='business_annual')
         self.assertEqual(biz.price, Decimal('4999.00'))
         self.assertTrue(biz.business_profile_allowed)
+
+        c_pro = SubscriptionPlan.objects.get(code='creator_pro')
+        self.assertEqual(c_pro.price, Decimal('399.00'))
+        self.assertEqual(c_pro.get_effective_price('yearly'), Decimal('3990.00'))
+
+        b_growth = SubscriptionPlan.objects.get(code='business_growth')
+        self.assertEqual(b_growth.price, Decimal('999.00'))
+        self.assertEqual(b_growth.commission_percent, Decimal('10.00'))
 
     def test_subscription_validity(self):
         """Test subscription active state and remaining days calculation."""
@@ -302,12 +314,22 @@ class SubscriptionsAPITests(TestCase):
         self.client.force_authenticate(user=self.user)
 
     def test_api_plans_list(self):
-        """GET /api/subscriptions/plans/ lists pricing tiers."""
+        """GET /api/subscriptions/plans/ lists all 10 active tiers and supports ?audience= filter."""
         self.client.logout()  # Open to public
         resp = self.client.get(reverse('api_subscription_plans'))
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         results = resp.data.get('results', resp.data)
-        self.assertEqual(len(results), 4)
+        self.assertEqual(len(results), 10)
+
+        creator_resp = self.client.get(reverse('api_subscription_plans') + '?audience=creator')
+        self.assertEqual(creator_resp.status_code, status.HTTP_200_OK)
+        c_results = creator_resp.data.get('results', creator_resp.data)
+        self.assertEqual(len(c_results), 3)
+
+        biz_resp = self.client.get(reverse('api_subscription_plans') + '?audience=business')
+        self.assertEqual(biz_resp.status_code, status.HTTP_200_OK)
+        b_results = biz_resp.data.get('results', biz_resp.data)
+        self.assertEqual(len(b_results), 3)
 
     def test_api_current_subscription(self):
         """GET /api/subscriptions/current/ returns user's active plan."""
@@ -317,12 +339,10 @@ class SubscriptionsAPITests(TestCase):
 
     def test_api_create_order_and_verify(self):
         """POST /api/subscriptions/create-order/ and POST /api/subscriptions/verify-payment/."""
-        # Create order
         order_resp = self.client.post(reverse('api_create_razorpay_order'), {'plan_code': 'premium_event'})
         self.assertEqual(order_resp.status_code, status.HTTP_200_OK)
         self.assertIn('order_id', order_resp.data)
 
-        # Verify payment
         verify_resp = self.client.post(reverse('api_verify_payment'), {
             'razorpay_order_id': order_resp.data['order_id'],
             'razorpay_payment_id': 'pay_api_verified_999',
@@ -332,3 +352,29 @@ class SubscriptionsAPITests(TestCase):
         self.assertTrue(verify_resp.data['success'])
         self.user.refresh_from_db()
         self.assertTrue(self.user.is_premium)
+
+    def test_api_creator_yearly_billing_cycle(self):
+        """Creator Pro yearly checkout charges ₹3990 (399000 paise) and sets 365-day duration."""
+        order_resp = self.client.post(
+            reverse('api_create_razorpay_order'),
+            {'plan_code': 'creator_pro', 'billing_cycle': 'yearly'},
+        )
+        self.assertEqual(order_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(order_resp.data['amount'], 399000)
+        self.assertEqual(order_resp.data['billing_cycle'], 'yearly')
+
+    def test_verify_payment_rejects_unverified_when_mock_disabled(self):
+        """With RAZORPAY_ALLOW_MOCK=False and no valid HMAC signature, verification must fail."""
+        from django.test import override_settings
+        plan = SubscriptionPlan.objects.get(code='creator_basic')
+        order_data = create_razorpay_order(self.user, plan, billing_cycle='monthly')
+        with override_settings(RAZORPAY_ALLOW_MOCK=False, RAZORPAY_KEY_SECRET=''):
+            ok, msg, payment = verify_and_activate_payment(
+                user=self.user,
+                razorpay_order_id=order_data['order_id'],
+                razorpay_payment_id='pay_fake_123',
+                razorpay_signature='sig_fake',
+            )
+            self.assertFalse(ok)
+            self.assertEqual(payment.status, 'failed')
+

@@ -79,55 +79,38 @@ jobs:
 
       - name: Rename APK for release
         run: |
-          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.1.0.apk
+          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.2.0.apk
           cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-latest.apk
-          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.0.9.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QRouteX-v1.1.0-apk
+          name: QRouteX-v1.2.0-apk
           path: mobile_app/build/app/outputs/flutter-apk/*.apk
 
-      - name: Publish GitHub Release v1.1.0
+      - name: Publish GitHub Release v1.2.0
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.1.0
-          name: "QRouteX v1.1.0 - Official Brand Logo, Live GPS City Detection & App Links"
+          tag_name: v1.2.0
+          name: "QRouteX v1.2.0 - Influencer Marketplace & Business Promotion Edition"
           body: |
-            ## QRouteX Mobile App (v1.1.0) • Complete Redesign Edition • qroutex.com
-            
-            ### ✨ What's New in v1.1.0:
-            - **Official QRouteX High-Resolution Logo**:
-              - Integrated the new official squircle emblem with GPS route and cyan locator pin across Android launcher mipmaps, web icons, and header badge.
-            - **Live Location Auto-Detection**:
-              - Added real-time GPS & network city auto-detection with OpenStreetMap and GeoJS reverse geocoding in the city picker modal.
-            - **Android App Links & Deep Linking**:
-              - Configured `android:autoVerify="true"` and intent filters for `https://qroutex.com/events/e/` and `https://qroutex.com/b/`.
-            - **5-Tab Navigation Architecture**:
-              - **Home | Explore | Create (+) | Bookings | Profile** with floating create dock.
-            - **8-Step Multi-Step Event Creation Wizard**:
-              - Event Info, Date & Location, Cover Image, Description, Capacity, Tickets, Portfolio, Live Preview & Publish.
-            - **Restaurant & Local Business Direct Booking**:
-              - Time slot chips, date picker, guest count slider, and status tracking in My Bookings.
-            - **Vendor Partner Portal & Dashboard**:
-              - KPI cards (views, bookings, revenue) and client inquiry management.
-            - **Celebration Moments Feed**:
-              - Story highlights, double-tap like animations, comments, and WhatsApp sharing.
-            - **Advanced QR Code Scanner with Scan History**:
-              - Full-screen camera scanner, gallery decode, torch toggle, and duplicate check-in prevention.
-            - **Ride & GPS Turn-by-Turn Navigation**:
-              - Live Google Maps route directions and 1-click deep links for Uber, Rapido, and Ola.
-            
-            ### 📱 Android Installation Instructions:
-            1. Download `QRouteX-v1.1.0.apk` (or `QRouteX-latest.apk`) directly to your Android device.
-            2. If Android displays *"Blocked by Play Protect"* or *"Unrecognized App"*:
-               - Tap **"More details"**
-               - Tap **"Install anyway"**
-            3. Open the app to experience the brand-new QRouteX platform!
+            ## QRouteX Mobile App (v1.2.0) • Influencer Marketing Marketplace • qroutex.com
+
+            ### What's New in v1.2.0:
+            - **Unified Marketplace Hub** (`/marketplace`): Direct access to Explore Creators, Campaign Marketplace, Creator Dashboard, Business Advertiser Hub, Earnings & Payouts, and Role Selector.
+            - **Creator / Influencer Module**: Manage profile, social media links (Instagram, YouTube, Facebook, X) with explicit Self-Reported vs Official API Verified badges, promotional rate cards, and portfolio.
+            - **Business Advertiser Hub**: Business verification workflow, active Starter (₹499/mo), Growth (₹999/mo), and Pro (₹1,999/mo) subscription tiers, and campaign quotas.
+            - **Creator Discovery & Campaign Marketplace**: Search/filter creators (default launch city: **Hyderabad, TS**) and browse open campaigns.
+            - **Earnings & Payouts Wallet**: Milestone-based net earnings breakdown after 10% platform commission and payout history.
+            - **Marketplace Onboarding & Role Selector**: Switch cleanly between Creator, Business Owner, and Event Host roles.
+            - **JWT Authentication Ready**: Added JWT Bearer support alongside existing Token authentication.
+            - **Preserved All v1.1.0 Features**: Event QR passes, GPS navigation, check-in scanner, digital business cards, and bookings remain intact.
+
+            ### Android Installation Instructions:
+            1. Download `QRouteX-v1.2.0.apk` (or `QRouteX-latest.apk`) directly to your Android device.
+            2. If Android displays *"Blocked by Play Protect"* or *"Unrecognized App"*, tap **More details** → **Install anyway**.
           files: |
-            mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.1.0.apk
+            mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.2.0.apk
             mobile_app/build/app/outputs/flutter-apk/QRouteX-latest.apk
-            mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.0.9.apk
             mobile_app/build/app/outputs/flutter-apk/app-release.apk

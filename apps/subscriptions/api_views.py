@@ -33,10 +33,13 @@ class SubscriptionPlanListAPIView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        qs = SubscriptionPlan.objects.filter(is_active=True).order_by('order', 'price')
-        if not qs.exists():
+        qs = SubscriptionPlan.objects.filter(is_active=True).order_by('audience', 'order', 'price')
+        if qs.count() < 10:
             seed_default_plans()
-            qs = SubscriptionPlan.objects.filter(is_active=True).order_by('order', 'price')
+            qs = SubscriptionPlan.objects.filter(is_active=True).order_by('audience', 'order', 'price')
+        audience = self.request.query_params.get('audience', '').strip().lower()
+        if audience in ('event', 'creator', 'business'):
+            qs = qs.filter(audience=audience)
         return qs
 
 
@@ -110,12 +113,21 @@ class CreateRazorpayOrderAPIView(APIView):
                 'subscription': SubscriptionSerializer(sub).data
             })
 
-        order_data = create_razorpay_order(request.user, plan)
+        billing_cycle = request.data.get('billing_cycle') or plan.billing_cycle
+        if billing_cycle not in ('monthly', 'yearly', 'lifetime'):
+            return Response({'error': 'Invalid billing_cycle.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            order_data = create_razorpay_order(request.user, plan, billing_cycle=billing_cycle)
+        except RuntimeError as exc:
+            return Response({'error': str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
         return Response({
             'is_free': False,
             'order_id': order_data['order_id'],
             'amount': order_data['amount'],
             'amount_display': str(order_data['amount_display']),
+            'billing_cycle': order_data['billing_cycle'],
             'currency': order_data['currency'],
             'key_id': order_data['key_id'],
             'invoice_number': order_data['invoice_number'],

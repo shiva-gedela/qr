@@ -28,6 +28,7 @@ import 'profile/qr_tickets_wallet_screen.dart';
 import 'qr/qr_scanner_screen.dart';
 import 'qr/qr_history_screen.dart';
 import 'auth/login_screen.dart';
+import 'marketplace/marketplace_hub_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -42,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<BusinessModel> _featuredVendors = [];
   List<BookingModel> _userBookings = [];
   bool _isLoadingDashboard = true;
-  String _selectedCity = 'Bengaluru, KA';
+  String _selectedCity = AppConstants.defaultLaunchCity;
   bool _isDetectingLocation = false;
   String _citySearchQuery = '';
 
@@ -438,6 +439,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
+                      color: const Color(0xFFDCFCE7),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.campaign, color: Color(0xFF16A34A)),
+                  ),
+                  title: const Text('Influencer Marketplace (NEW)', style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text('Explore creators, campaigns, earnings & advertiser hub', style: TextStyle(fontSize: 11)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const MarketplaceHubScreen()),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
                       color: const Color(0xFFEDE9FE),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -826,6 +848,69 @@ class _HomeScreenState extends State<HomeScreen> {
                           Navigator.push(context, MaterialPageRoute(builder: (_) => const SocialFeedScreen()));
                         },
                       ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // ── NEW: Influencer Marketing Marketplace Hub Banner ──
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MarketplaceHubScreen()),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: AppConstants.heroGradient,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppConstants.primaryColor.withOpacity(0.25),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.campaign, color: Colors.white, size: 28),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Influencer Marketplace  •  NEW',
+                              style: TextStyle(color: Color(0xFF67E8F9), fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Creators, Campaigns & Brand Deals',
+                              style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Hyderabad Launch • Tap to open Hub',
+                              style: TextStyle(color: Colors.white70, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
                     ],
                   ),
                 ),

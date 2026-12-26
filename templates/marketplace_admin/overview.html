@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Marketplace Admin | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-0">Marketplace Admin Overview</h1>
+      <small class="text-muted">Actual recorded ledger figures only (subscriptions, 10% commissions, fees &amp; refunds separated).</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'marketplace_admin_creators' %}" class="btn btn-outline-primary btn-sm rounded-pill">Creators ({{ pending_creators }})</a>
+      <a href="{% url 'marketplace_admin_businesses' %}" class="btn btn-outline-primary btn-sm rounded-pill">Businesses ({{ pending_businesses }})</a>
+      <a href="{% url 'marketplace_admin_campaigns' %}" class="btn btn-outline-primary btn-sm rounded-pill">Campaigns</a>
+      <a href="{% url 'marketplace_admin_disputes' %}" class="btn btn-outline-danger btn-sm rounded-pill">Disputes ({{ open_disputes }})</a>
+      <a href="{% url 'marketplace_admin_plans' %}" class="btn btn-outline-dark btn-sm rounded-pill">Plans</a>
+      <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill">Legacy Admin</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted">Users</small><div class="h4 fw-bold mb-0">{{ total_users }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted">Creators</small><div class="h4 fw-bold mb-0">{{ total_creators }}</div><small class="text-warning">{{ pending_creators }} pending</small></div></div>
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted">Businesses</small><div class="h4 fw-bold mb-0">{{ total_businesses }}</div><small class="text-warning">{{ pending_businesses }} pending</small></div></div>
+    <div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><small class="text-muted">Active Subs</small><div class="h4 fw-bold mb-0">{{ active_subscriptions }}</div></div></div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3">Revenue Breakdown (INR)</h2>
+    <div class="row g-3">
+      <div class="col-6 col-md-2"><small class="text-muted d-block">Subscriptions</small><strong class="text-primary">₹{{ sub_revenue }}</strong></div>
+      <div class="col-6 col-md-2"><small class="text-muted d-block">Campaign GMV</small><strong>₹{{ campaign_gross }}</strong></div>
+      <div class="col-6 col-md-2"><small class="text-muted d-block">Commission (10%)</small><strong class="text-success">₹{{ commission_revenue }}</strong></div>
+      <div class="col-6 col-md-2"><small class="text-muted d-block">Refunds</small><strong class="text-danger">-₹{{ refunds_total }}</strong></div>
+      <div class="col-6 col-md-2"><small class="text-muted d-block">Gateway Fees</small><strong class="text-warning">-₹{{ gateway_fees }}</strong></div>
+      <div class="col-6 col-md-2"><small class="text-muted d-block">Net Platform Rev</small><strong class="h5 text-success mb-0">₹{{ net_platform_revenue }}</strong></div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 p-4">
+    <h2 class="h5 fw-bold mb-3">Recent Audit Logs</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Time</th><th>Action</th><th>User</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for log in recent_logs %}
+            <tr><td class="small text-muted">{{ log.created_at|date:"d M H:i" }}</td><td><span class="badge bg-light text-dark border">{{ log.action }}</span></td><td class="small">{{ log.user.email|default:'System' }}</td><td class="small">{{ log.details }}</td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">No audit logs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

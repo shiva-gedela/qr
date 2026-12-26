@@ -9,22 +9,32 @@ from .models import SubscriptionPlan, Subscription, Payment
 
 
 class SubscriptionPlanSerializer(serializers.ModelSerializer):
-    """Serializer for available pricing tiers."""
+    """Serializer for available pricing tiers (events, creators, businesses)."""
     price_display = serializers.SerializerMethodField()
+    annual_price_display = serializers.SerializerMethodField()
 
     class Meta:
         model = SubscriptionPlan
         fields = [
-            'id', 'code', 'name', 'badge', 'description', 'price',
-            'price_display', 'duration_days', 'max_events', 'max_storage_mb',
-            'custom_qr_allowed', 'guest_upload_allowed', 'business_profile_allowed',
-            'tabletop_standee_pdf', 'remove_branding', 'is_active', 'order',
+            'id', 'code', 'audience', 'billing_cycle', 'name', 'badge',
+            'description', 'price', 'annual_price', 'price_display',
+            'annual_price_display', 'duration_days', 'commission_percent',
+            'max_events', 'max_storage_mb', 'custom_qr_allowed',
+            'guest_upload_allowed', 'business_profile_allowed',
+            'tabletop_standee_pdf', 'remove_branding',
+            'features_json', 'limits_json', 'is_active', 'order',
         ]
 
     def get_price_display(self, obj):
         if obj.is_free:
             return "Free"
-        return f"₹{obj.price:,.2f}"
+        suffix = "/mo" if obj.billing_cycle == 'monthly' else ""
+        return f"₹{obj.price:,.0f}{suffix}"
+
+    def get_annual_price_display(self, obj):
+        if obj.annual_price is None:
+            return None
+        return f"₹{obj.annual_price:,.0f}/yr"
 
 
 class SubscriptionSerializer(serializers.ModelSerializer):
@@ -36,7 +46,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subscription
         fields = [
-            'id', 'uuid', 'plan', 'status', 'start_date', 'end_date',
+            'id', 'uuid', 'plan', 'status', 'billing_cycle', 'start_date', 'end_date',
             'auto_renew', 'is_valid', 'days_remaining', 'created_at',
         ]
         read_only_fields = ['id', 'uuid', 'created_at']

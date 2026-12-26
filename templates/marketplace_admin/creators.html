@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Creator Verification Queue | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 fw-bold mb-0">Creator Verification Queue</h1><a href="{% url 'marketplace_admin_overview' %}" class="btn btn-outline-secondary btn-sm rounded-pill">← Overview</a></div>
+  <div class="card border-0 shadow-sm rounded-4 p-4 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Creator</th><th>Email</th><th>City</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for c in creators %}
+          <tr>
+            <td><strong>{{ c.display_name }}</strong></td><td class="small">{{ c.user.email }}</td><td class="small">{{ c.city }}</td>
+            <td><span class="badge {% if c.verification_status == 'verified' %}bg-success{% elif c.verification_status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ c.get_verification_status_display }}</span></td>
+            <td class="text-end">
+              <form method="post" action="{% url 'marketplace_admin_creator_verify' c.pk 'verify' %}" class="d-inline">{% csrf_token %}<button class="btn btn-success btn-sm rounded-pill">Verify</button></form>
+              <form method="post" action="{% url 'marketplace_admin_creator_verify' c.pk 'reject' %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-danger btn-sm rounded-pill">Reject</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

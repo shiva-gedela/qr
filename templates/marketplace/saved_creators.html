@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Saved Creators | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Saved Creators Shortlist</h1>
+    <a href="{% url 'explore_creators' %}" class="btn btn-outline-primary btn-sm rounded-pill">← Explore More</a>
+  </div>
+  <div class="row g-4">
+    {% for item in items %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h2 class="h6 fw-bold mb-0">{{ item.creator.display_name }}</h2>
+              <small class="text-muted">{{ item.creator.city }}</small>
+            </div>
+            {% if item.creator.is_verified %}<span class="badge bg-success rounded-pill">Verified</span>{% endif %}
+          </div>
+          <p class="small text-muted mb-3">{{ item.creator.tagline|truncatewords:15 }}</p>
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <a href="{% url 'creator_public_profile' item.creator.slug %}" class="btn btn-primary btn-sm rounded-pill">View Profile</a>
+            <form method="post" action="{% url 'toggle_save_creator' item.creator.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Remove</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">You haven't shortlisted any creators yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ campaign.title }} | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 900px;">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <span class="badge bg-primary rounded-pill mb-2">{{ campaign.get_status_display }}</span>
+        <h1 class="h2 fw-bold mb-1">{{ campaign.title }}</h1>
+        <small class="text-muted">{{ campaign.business.name }} · {{ campaign.target_location }} · {{ campaign.get_platform_display }}</small>
+      </div>
+      <div class="text-end">
+        <small class="text-muted d-block">Budget</small>
+        <div class="h3 fw-bold text-success mb-0">₹{{ campaign.budget|floatformat:0 }}</div>
+      </div>
+    </div>
+    <p>{{ campaign.description|linebreaksbr }}</p>
+    {% if campaign.deliverables %}<h2 class="h6 fw-bold mt-3">Deliverables</h2><p class="small text-muted">{{ campaign.deliverables|linebreaksbr }}</p>{% endif %}
+    {% if campaign.instructions %}<h2 class="h6 fw-bold mt-3">Instructions</h2><p class="small text-muted">{{ campaign.instructions|linebreaksbr }}</p>{% endif %}
+    {% if campaign.disclosure_required %}<div class="alert alert-info small mt-3 mb-0"><strong>Sponsored Content Disclosure:</strong> This campaign requires #ad / Paid Partnership disclosure per ASCI guidelines.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

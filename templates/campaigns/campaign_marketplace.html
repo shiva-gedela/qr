@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Campaign Marketplace | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #4f46e5 65%, #7c3aed 100%);">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Campaign Marketplace</h1>
+      <p class="mb-0 opacity-85">Browse open influencer campaigns from Hyderabad &amp; Indian businesses.</p>
+    </div>
+    {% if user.is_authenticated %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'my_campaigns' %}" class="btn btn-outline-light rounded-pill btn-sm px-3">My Campaigns</a>
+        <a href="{% url 'campaign_create' %}" class="btn btn-light rounded-pill btn-sm px-3 fw-semibold">+ Launch Campaign</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+<div class="container py-5">
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search campaigns or brands..."></div>
+    <div class="col-md-3"><input type="text" name="city" value="{{ city }}" class="form-control" placeholder="City (e.g. Hyderabad)"></div>
+    <div class="col-md-2">
+      <select name="platform" class="form-select">
+        <option value="">All Platforms</option>
+        <option value="instagram" {% if platform == 'instagram' %}selected{% endif %}>Instagram</option>
+        <option value="youtube" {% if platform == 'youtube' %}selected{% endif %}>YouTube</option>
+        <option value="facebook" {% if platform == 'facebook' %}selected{% endif %}>Facebook</option>
+        <option value="x" {% if platform == 'x' %}selected{% endif %}>X</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div>
+  </form>
+  <div class="row g-4">
+    {% for c in campaigns %}
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-primary-subtle text-primary rounded-pill">{{ c.get_platform_display }} · {{ c.get_content_type_display }}</span>
+            <strong class="text-success">₹{{ c.budget|floatformat:0 }}</strong>
+          </div>
+          <h2 class="h5 fw-bold mb-1">{{ c.title }}</h2>
+          <small class="text-muted mb-2">{{ c.business.name }} · {{ c.target_location }}</small>
+          <p class="small text-muted mb-3">{{ c.description|truncatewords:22 }}</p>
+          <a href="{% url 'campaign_detail' c.slug %}" class="btn btn-outline-primary btn-sm rounded-pill mt-auto align-self-start">View Details →</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">No open campaigns yet. Businesses can launch the first campaign above!</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

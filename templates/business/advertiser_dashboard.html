@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Business Advertiser Dashboard | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #312e81 60%, #4f46e5 100%); color: #fff;">
+    <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div>
+        <span class="badge bg-info text-dark rounded-pill mb-2">Business &amp; Advertiser Hub</span>
+        <h1 class="h3 fw-bold mb-1">Grow Your Brand on QRouteX</h1>
+        <p class="mb-0 opacity-75">Manage your verified business profiles, QR cards, influencer campaigns, and bookings in one place.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'business_create' %}" class="btn btn-light btn-sm fw-semibold rounded-pill px-3">
+          <i class="bi bi-plus-circle me-1"></i>Add Business
+        </a>
+        <a href="{% url 'business_list' %}" class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3">
+          Manage QR Profiles
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+        <small class="text-muted">Business Profiles</small>
+        <div class="h3 fw-bold mb-0 text-primary">{{ businesses.count }}</div>
+        <small class="text-muted">{{ verified_count }} verified</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+        <small class="text-muted">Total Bookings</small>
+        <div class="h3 fw-bold mb-0 text-success">{{ total_bookings }}</div>
+        <small class="text-muted">From QR &amp; web</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+        <small class="text-muted">Campaign Quota</small>
+        <div class="h3 fw-bold mb-0 text-info">{{ limits.max_active_campaigns|default:1 }}</div>
+        <small class="text-muted">{{ limits.max_collab_requests_per_month|default:2 }} requests / mo</small>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+        <small class="text-muted">Active Business Plan</small>
+        <div class="h5 fw-bold mb-0 mt-1">{% if active_sub %}{{ active_sub.plan.name }}{% else %}Starter Free{% endif %}</div>
+        <small class="text-muted">{% if active_sub and active_sub.is_valid %}{{ active_sub.days_remaining }} days left{% else %}Upgrade for more campaigns{% endif %}</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Your Businesses &amp; Verification</h2>
+        {% if businesses %}
+          {% for b in businesses %}
+            <div class="border rounded-3 p-3 mb-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <strong class="fs-6">{{ b.name }}</strong>
+                  {% if b.verification_status == 'verified' or b.is_verified %}
+                    <span class="badge bg-success rounded-pill"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                  {% elif b.verification_status == 'pending' %}
+                    <span class="badge bg-warning text-dark rounded-pill">Pending Review</span>
+                  {% else %}
+                    <span class="badge bg-secondary rounded-pill">Unverified</span>
+                  {% endif %}
+                </div>
+                <small class="text-muted d-block">{{ b.get_category_display }} · {{ b.city|default:'City not set' }}{% if b.gst_number %} · GST: {{ b.gst_number }}{% endif %}</small>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'business_detail' b.pk %}" class="btn btn-outline-primary btn-sm rounded-pill">Manage</a>
+                <a href="{% url 'business_public' b.slug %}" target="_blank" class="btn btn-outline-secondary btn-sm rounded-pill">Public Card</a>
+                {% if b.verification_status == 'unverified' or b.verification_status == 'rejected' %}
+                  {% if not b.is_verified %}
+                    <form method="post" action="{% url 'business_request_verification' b.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary btn-sm rounded-pill">Verify</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-3">No business profiles created yet. Add your business to start running influencer promotions and QR bookings.</p>
+          <a href="{% url 'business_create' %}" class="btn btn-primary rounded-pill">Create Business Profile</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h6 fw-bold mb-3">Business Subscription Plans</h2>
+        {% for plan in business_plans %}
+          <div class="border rounded-3 p-3 mb-2 {% if active_sub and active_sub.plan_id == plan.id %}border-primary bg-light{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>{{ plan.name }}</strong>
+              <span class="fw-bold text-primary">₹{{ plan.price|floatformat:0 }}/mo</span>
+            </div>
+            <small class="text-muted d-block mb-2">{% if plan.annual_price %}or ₹{{ plan.annual_price|floatformat:0 }}/yr{% endif %}</small>
+            <a href="{% url 'checkout' plan.code %}" class="btn btn-sm {% if active_sub and active_sub.plan_id == plan.id %}btn-outline-secondary{% else %}btn-primary{% endif %} rounded-pill w-100">
+              {% if active_sub and active_sub.plan_id == plan.id %}Current Plan{% else %}Choose {{ plan.name }}{% endif %}
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 820px;">
+  <div class="alert alert-warning small">
+    <strong>Draft Template:</strong> Review this policy with qualified Indian legal/tax counsel before public commercial launch.
+  </div>
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+    <h1 class="h2 fw-bold mb-2">{{ page_title }}</h1>
+    <p class="text-muted mb-4">{{ page_subtitle }}</p>
+    {% if page_type == 'terms' %}
+      <p>Users must provide accurate information, comply with ASCI advertising disclosure guidelines for sponsored content, and never attempt to scrape private accounts or bypass platform payments.</p>
+    {% elif page_type == 'privacy' %}
+      <p>QRouteX tracks consent for marketing and SEO profile indexing. Creators may opt out of search indexing at any time and authenticated users can request account deletion via <code>/api/auth/request-deletion/</code> or support.</p>
+    {% else %}
+      <p>Subscription cancellations and campaign refund/dispute requests are reviewed against deliverable milestones and resolved through the QRouteX admin dispute workflow. Note: Milestone tracking is not a regulated escrow service.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

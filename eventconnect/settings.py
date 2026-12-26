@@ -31,6 +31,8 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'rest_framework.authtoken',
+    'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'crispy_forms',
     'crispy_bootstrap5',
     # Local apps
@@ -40,6 +42,19 @@ INSTALLED_APPS = [
     'apps.qrcodes',
     'apps.business',
     'apps.subscriptions',
+    'apps.creators',
+    'apps.social_accounts',
+    'apps.marketplace',
+    'apps.campaigns',
+    'apps.collaborations',
+    'apps.messaging',
+    'apps.reviews',
+    'apps.payments',
+    'apps.payouts',
+    'apps.admin_dashboard',
+    'apps.ai_assistant',
+    'apps.notifications',
+    'apps.analytics',
 ]
 
 MIDDLEWARE = [
@@ -187,8 +202,11 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 # ─── REST Framework ───────────────────────────────────────────────────────────
+from datetime import timedelta as _timedelta
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
@@ -200,11 +218,25 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 20,
 }
 
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': _timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': _timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
 # ─── Site Settings ────────────────────────────────────────────────────────────
 SITE_NAME = 'QRouteX'
 SITE_DOMAIN = 'qroutex.com'
 SITE_URL = os.getenv('SITE_URL', 'https://qroutex.com')
 GOOGLE_MAPS_API_KEY = os.getenv('GOOGLE_MAPS_API_KEY', '')
+
+# ─── Marketplace Settings ─────────────────────────────────────────────────────
+PLATFORM_COMMISSION_PERCENT = float(os.getenv('PLATFORM_COMMISSION_PERCENT', '10'))
+DEFAULT_LAUNCH_CITY = os.getenv('DEFAULT_LAUNCH_CITY', 'Hyderabad')
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
 
 # ─── File Upload Limits ───────────────────────────────────────────────────────
 DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024    # 20 MB
@@ -215,6 +247,8 @@ MAX_VIDEO_SIZE_MB = 100
 # ─── Razorpay ─────────────────────────────────────────────────────────────────
 RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID', '')
 RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET', '')
+RAZORPAY_WEBHOOK_SECRET = os.getenv('RAZORPAY_WEBHOOK_SECRET', '')
+RAZORPAY_ALLOW_MOCK = os.getenv('RAZORPAY_ALLOW_MOCK', 'True' if DEBUG else 'False') == 'True'
 
 # ─── AWS S3 (Phase 7) ─────────────────────────────────────────────────────────
 USE_S3 = os.getenv('USE_S3', 'False') == 'True'

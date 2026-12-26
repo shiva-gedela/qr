@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_new %}Creator Onboarding{% else %}Edit Creator Profile{% endif %} | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 780px;">
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-md-5">
+      <h1 class="h3 fw-bold mb-1">{% if is_new %}Set Up Your Creator Profile{% else %}Edit Creator Profile{% endif %}</h1>
+      <p class="text-muted mb-4">Showcase your niche, Hyderabad/India location, languages, and availability to businesses.</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-3">
+            {% if field.name == 'allow_public_indexing' %}
+              <div class="form-check">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              </div>
+            {% elif field.name == 'categories' %}
+              <label class="form-label fw-semibold d-block">{{ field.label }}</label>
+              <div class="row g-2">
+                {% for checkbox in field %}
+                  <div class="col-6 col-md-4"><div class="form-check">{{ checkbox.tag }} <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label></div></div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% endif %}
+            {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="d-flex gap-2 pt-2">
+          <button type="submit" class="btn btn-primary rounded-pill px-4">{% if is_new %}Create Profile{% else %}Save Changes{% endif %}</button>
+          {% if not is_new %}<a href="{% url 'creator_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -8,6 +8,10 @@ from django.urls import path
 from . import api_views
 
 urlpatterns = [
+    # Advertiser Marketplace APIs (Phase 3)
+    path('advertiser/dashboard/', api_views.AdvertiserDashboardAPIView.as_view(), name='api_advertiser_dashboard'),
+    path('<int:pk>/request-verification/', api_views.BusinessRequestVerificationAPIView.as_view(), name='api_business_request_verification'),
+
     # Business CRUD
     path('', api_views.BusinessListCreateAPIView.as_view(), name='api_business_list_create'),
     path('<int:pk>/', api_views.BusinessDetailAPIView.as_view(), name='api_business_detail'),

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}For Influencers &amp; Creators | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #312e81 0%, #4f46e5 60%, #7c3aed 100%);">
+  <div class="container py-3 text-center">
+    <span class="badge bg-light text-dark rounded-pill mb-2">Creator Plans</span>
+    <h1 class="display-5 fw-bold mb-2">Monetize Your Influence in Hyderabad &amp; Beyond</h1>
+    <p class="lead opacity-85 mb-4">Build your creator profile, publish your rate card, and collaborate with verified businesses.</p>
+    <a href="{% url 'creator_onboarding' %}" class="btn btn-light rounded-pill px-4 fw-semibold">Start as a Creator</a>
+  </div>
+</section>
+<div class="container py-5">
+  <div class="row g-4">
+    {% for plan in plans %}
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 {% if plan.code == 'creator_pro' %}border border-2 border-primary{% endif %}">
+          {% if plan.badge %}<span class="badge bg-primary rounded-pill align-self-start mb-2">{{ plan.badge }}</span>{% endif %}
+          <h2 class="h4 fw-bold">{{ plan.name }}</h2>
+          <div class="h2 fw-bold text-primary mb-0">₹{{ plan.price|floatformat:0 }}<span class="fs-6 text-muted">/mo</span></div>
+          {% if plan.annual_price %}<small class="text-muted mb-3 d-block">or ₹{{ plan.annual_price|floatformat:0 }}/year</small>{% endif %}
+          <ul class="list-unstyled small mb-4">
+            {% for f in plan.features_json %}<li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{{ f }}</li>{% endfor %}
+          </ul>
+          <a href="{% url 'checkout' plan.code %}" class="btn btn-primary rounded-pill mt-auto">Choose {{ plan.name }}</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

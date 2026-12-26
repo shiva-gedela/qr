@@ -82,9 +82,25 @@ class Business(models.Model):
         help_text="Operating hours line by line"
     )
 
-    # Status
+    VERIFICATION_CHOICES = [
+        ('unverified', 'Unverified'),
+        ('pending', 'Pending Review'),
+        ('verified', 'Verified'),
+        ('rejected', 'Rejected'),
+    ]
+
+    # Status & Advertiser Verification
     is_active = models.BooleanField(default=True)
     is_verified = models.BooleanField(default=False)
+    verification_status = models.CharField(max_length=20, choices=VERIFICATION_CHOICES, default='unverified')
+    verification_notes = models.TextField(blank=True)
+
+    # Marketplace & Compliance Fields
+    gst_number = models.CharField(max_length=20, blank=True, help_text='Optional GSTIN for tax-compliant invoices')
+    target_cities = models.JSONField(default=list, blank=True, help_text='Target promotion cities e.g. ["Hyderabad", "Warangal"]')
+    is_featured = models.BooleanField(default=False)
+    featured_until = models.DateTimeField(null=True, blank=True)
+    allow_public_indexing = models.BooleanField(default=True, help_text='Allow search engines to index public business profile')
 
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
@@ -94,12 +110,13 @@ class Business(models.Model):
         db_table = 'businesses'
         verbose_name = 'Business Profile'
         verbose_name_plural = 'Business Profiles'
-        ordering = ['-created_at']
+        ordering = ['-is_featured', '-created_at']
         indexes = [
             models.Index(fields=['owner', 'is_active']),
             models.Index(fields=['slug']),
             models.Index(fields=['uuid']),
             models.Index(fields=['category']),
+            models.Index(fields=['verification_status', 'is_featured']),
         ]
 
     def __str__(self):

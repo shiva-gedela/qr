@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AppConstants {
   static const String appName = 'QRouteX';
+  static const String appTagline = 'Scan. Navigate. Arrive. Connect. Grow.';
+  static const String defaultLaunchCity = 'Hyderabad, TS';
   static const String appWebsite = 'qroutex.com';
   static const String privacyPolicyUrl = 'https://qroutex.com/about/';
   static const String termsUrl = 'https://qroutex.com/about/';
@@ -32,14 +34,27 @@ class AppConstants {
 
   static String get apiBaseUrl => '$_currentBaseUrl/api';
 
-  // Dynamic Endpoints
+  // Dynamic Endpoints (Existing preserved + Marketplace added)
   static String get loginUrl => '$apiBaseUrl/login/';
   static String get logoutUrl => '$apiBaseUrl/logout/';
   static String get registerUrl => '$apiBaseUrl/register/';
   static String get profileUrl => '$apiBaseUrl/profile/';
+  static String get rolesUrl => '$apiBaseUrl/auth/roles/';
+  static String get requestDeletionUrl => '$apiBaseUrl/auth/request-deletion/';
+  static String get jwtTokenUrl => '$apiBaseUrl/auth/jwt/token/';
+  static String get jwtRefreshUrl => '$apiBaseUrl/auth/jwt/refresh/';
   static String get eventsUrl => '$apiBaseUrl/events/';
   static String get businessUrl => '$apiBaseUrl/business/';
   static String get subscriptionsUrl => '$apiBaseUrl/subscriptions/';
+  static String get creatorsUrl => '$apiBaseUrl/creators/';
+  static String get socialAccountsUrl => '$apiBaseUrl/social-accounts/';
+  static String get marketplaceUrl => '$apiBaseUrl/marketplace/';
+  static String get campaignsUrl => '$apiBaseUrl/campaigns/';
+  static String get collaborationsUrl => '$apiBaseUrl/collaborations/';
+  static String get messagingUrl => '$apiBaseUrl/messaging/';
+  static String get reviewsUrl => '$apiBaseUrl/reviews/';
+  static String get paymentsUrl => '$apiBaseUrl/payments/';
+  static String get payoutsUrl => '$apiBaseUrl/payouts/';
   static String get qrScanUrl => '$apiBaseUrl/qr/scan/';
 
   // ── Premium QRouteX Design System (Deep Indigo, Electric Violet & Cyan) ──

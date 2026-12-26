@@ -18,13 +18,14 @@ class BusinessServiceInline(admin.TabularInline):
 class BusinessAdmin(admin.ModelAdmin):
     list_display = (
         'name', 'owner', 'category', 'city', 'phone',
-        'is_active', 'is_verified', 'created_at',
+        'is_active', 'is_verified', 'verification_status', 'is_featured', 'created_at',
     )
-    list_filter = ('category', 'is_active', 'is_verified', 'created_at')
-    search_fields = ('name', 'tagline', 'owner__email', 'phone', 'city')
+    list_filter = ('category', 'is_active', 'is_verified', 'verification_status', 'is_featured', 'created_at')
+    search_fields = ('name', 'tagline', 'owner__email', 'phone', 'city', 'gst_number')
     prepopulated_fields = {'slug': ('name',)}
     readonly_fields = ('uuid', 'created_at', 'updated_at')
     inlines = [BusinessServiceInline]
+    actions = ['mark_verified', 'mark_rejected']
 
     fieldsets = (
         ('Basic Information', {
@@ -41,16 +42,29 @@ class BusinessAdmin(admin.ModelAdmin):
             'fields': ('instagram', 'facebook', 'twitter', 'linkedin', 'youtube')
         }),
         ('Location & Maps', {
-            'fields': ('address', 'city', 'state', 'pincode', 'maps_url')
+            'fields': ('address', 'city', 'state', 'pincode', 'maps_url', 'target_cities')
         }),
         ('Operating Hours & Settings', {
-            'fields': ('working_hours', 'is_active', 'is_verified')
+            'fields': ('working_hours', 'is_active', 'is_verified', 'allow_public_indexing')
+        }),
+        ('Advertiser Verification & Billing', {
+            'fields': ('verification_status', 'verification_notes', 'gst_number', 'is_featured', 'featured_until')
         }),
         ('Timestamps', {
             'classes': ('collapse',),
             'fields': ('created_at', 'updated_at')
         }),
     )
+
+    def mark_verified(self, request, queryset):
+        queryset.update(verification_status='verified', is_verified=True)
+        self.message_user(request, f"{queryset.count()} business(es) marked as verified.")
+    mark_verified.short_description = 'Verify selected businesses'
+
+    def mark_rejected(self, request, queryset):
+        queryset.update(verification_status='rejected', is_verified=False)
+        self.message_user(request, f"{queryset.count()} business(es) marked as rejected.")
+    mark_rejected.short_description = 'Reject verification for selected businesses'
 
 
 @admin.register(BusinessService)

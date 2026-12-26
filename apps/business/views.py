@@ -319,3 +319,67 @@ def business_public_book(request, slug):
         'whatsapp_url': wa_url,
     })
 
+
+# ─── Business Advertiser Dashboard (Marketplace Phase 3) ──────────────────────
+
+@login_required
+def advertiser_dashboard(request):
+    """
+    Business Owner / Advertiser Dashboard showing owned businesses,
+    verification status, active Business subscription (Starter/Growth/Pro),
+    campaign quotas, and quick links to creator discovery and bookings.
+    """
+    from apps.subscriptions.models import SubscriptionPlan
+    from apps.subscriptions.services import seed_default_plans
+    from .services import get_active_business_subscription, get_business_limits
+
+    businesses = Business.objects.filter(owner=request.user).prefetch_related('services', 'bookings')
+    active_sub = get_active_business_subscription(request.user)
+    limits = get_business_limits(request.user)
+    business_plans = SubscriptionPlan.objects.filter(audience='business', is_active=True).order_by('order', 'price')
+    if not business_plans.exists():
+        seed_default_plans()
+        business_plans = SubscriptionPlan.objects.filter(audience='business', is_active=True).order_by('order', 'price')
+
+    user = request.user
+    if businesses.exists() and not user.is_business:
+        user.is_business = True
+        user.save(update_fields=['is_business', 'updated_at'])
+
+    total_bookings = sum(b.bookings.count() for b in businesses)
+    verified_count = businesses.filter(verification_status='verified').count()
+
+    return render(request, 'business/advertiser_dashboard.html', {
+        'businesses': businesses,
+        'active_sub': active_sub,
+        'limits': limits,
+        'business_plans': business_plans,
+        'total_bookings': total_bookings,
+        'verified_count': verified_count,
+    })
+
+
+@login_required
+@require_POST
+def business_request_verification(request, pk):
+    """Owner submits business profile for admin verification review."""
+    from apps.subscriptions.models import AuditLog
+
+    business = get_object_or_404(Business, pk=pk, owner=request.user)
+    if business.verification_status == 'verified' or business.is_verified:
+        messages.info(request, f"'{business.name}' is already verified.")
+    else:
+        business.verification_status = 'pending'
+        business.save(update_fields=['verification_status', 'updated_at'])
+        AuditLog.objects.create(
+            user=request.user,
+            action='ROLE_UPDATED',
+            resource_type='Business',
+            resource_id=str(business.pk),
+            ip_address=request.META.get('REMOTE_ADDR', ''),
+            details=f"Business '{business.name}' requested advertiser verification.",
+        )
+        messages.success(request, f"Verification request submitted for '{business.name}'.")
+    return redirect('advertiser_dashboard')
+
+

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Creator Portfolio | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Creator Portfolio</h1>
+      <p class="text-muted mb-0">Showcase previous brand promotions ({{ current_count }} / {{ max_items }} used on your current plan).</p>
+    </div>
+    <a href="{% url 'creator_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Add Portfolio Item</h2>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              {% if field.name == 'is_highlighted' %}
+                <div class="form-check">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+              {% else %}
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              {% endif %}
+              {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary rounded-pill w-100">Add Portfolio Item</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="row g-3">
+        {% for item in items %}
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+              {% if item.thumbnail %}<img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" class="card-img-top rounded-top-4" style="height:160px;object-fit:cover;">{% endif %}
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <span class="badge bg-primary-subtle text-primary">{{ item.get_platform_display }}</span>
+                  {% if item.is_highlighted %}<span class="badge bg-warning text-dark">Highlight</span>{% endif %}
+                </div>
+                <h3 class="h6 fw-bold mb-1">{{ item.title }}</h3>
+                {% if item.brand_name %}<div class="small text-muted mb-1">Brand: {{ item.brand_name }}</div>{% endif %}
+                {% if item.result_summary %}<div class="small text-success mb-2">{{ item.result_summary }} <span class="text-muted">(self-reported)</span></div>{% endif %}
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  {% if item.content_url %}<a href="{{ item.content_url }}" target="_blank" rel="noopener" class="small">View post →</a>{% else %}<span></span>{% endif %}
+                  <form method="post" action="{% url 'creator_portfolio_delete' item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Delete</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12"><div class="card border-0 shadow-sm rounded-4 p-4 text-muted">No portfolio items yet. Add your best promotions to stand out to businesses.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

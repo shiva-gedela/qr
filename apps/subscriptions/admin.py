@@ -10,16 +10,19 @@ from .models import SubscriptionPlan, Subscription, Payment, AuditLog
 
 @admin.register(SubscriptionPlan)
 class SubscriptionPlanAdmin(admin.ModelAdmin):
-    list_display = ('name', 'code', 'price', 'duration_days', 'max_events', 'max_storage_mb', 'is_active', 'order')
-    list_editable = ('is_active', 'order')
-    list_filter = ('is_active', 'custom_qr_allowed', 'guest_upload_allowed')
+    list_display = (
+        'name', 'code', 'audience', 'billing_cycle', 'price',
+        'annual_price', 'commission_percent', 'duration_days', 'is_active', 'order',
+    )
+    list_editable = ('price', 'annual_price', 'commission_percent', 'is_active', 'order')
+    list_filter = ('audience', 'billing_cycle', 'is_active', 'custom_qr_allowed', 'guest_upload_allowed')
     search_fields = ('name', 'code', 'description')
 
 
 @admin.register(Subscription)
 class SubscriptionAdmin(admin.ModelAdmin):
-    list_display = ('user', 'plan', 'status', 'start_date', 'end_date', 'is_valid', 'created_at')
-    list_filter = ('status', 'plan', 'created_at')
+    list_display = ('user', 'plan', 'billing_cycle', 'status', 'start_date', 'end_date', 'is_valid', 'created_at')
+    list_filter = ('status', 'billing_cycle', 'plan__audience', 'plan', 'created_at')
     search_fields = ('user__email', 'user__first_name', 'user__last_name', 'plan__name')
     readonly_fields = ('uuid', 'created_at', 'updated_at')
 

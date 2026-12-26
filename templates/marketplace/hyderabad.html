@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Influencer Marketing Marketplace in Hyderabad | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Connect with verified Hyderabad influencers, Telugu content creators, food bloggers, and local advertisers on QRouteX.{% endblock %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #312e81 60%, #7c3aed 100%);">
+  <div class="container py-3">
+    <span class="badge bg-warning text-dark rounded-pill mb-2">Launch City · Telangana, India</span>
+    <h1 class="display-5 fw-bold mb-3">Hyderabad Influencer &amp; Business Promotion Hub</h1>
+    <p class="lead opacity-85 mb-4" style="max-width:720px;">Scan. Navigate. Arrive. Connect. Grow. Discover local food, tech, fashion, and fitness creators across Jubilee Hills, Banjara Hills, Gachibowli, and HITEC City.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'explore_creators' %}?city=Hyderabad" class="btn btn-light rounded-pill px-4 fw-semibold">Browse Hyderabad Creators</a>
+      <a href="{% url 'for_influencers' %}" class="btn btn-outline-light rounded-pill px-4">For Influencers</a>
+      <a href="{% url 'for_businesses' %}" class="btn btn-outline-light rounded-pill px-4">For Businesses</a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <h2 class="h4 fw-bold mb-3">Explore Categories</h2>
+  <div class="d-flex flex-wrap gap-2 mb-5">
+    {% for cat in categories %}
+      <a href="{% url 'explore_creators' %}?city=Hyderabad&amp;category={{ cat.slug }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+        <i class="bi {{ cat.icon }} me-1"></i>{{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <h2 class="h4 fw-bold mb-3">Hyderabad Creators</h2>
+  <div class="row g-4 mb-5">
+    {% for c in creators %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <strong class="h6 mb-0">{{ c.display_name }}</strong>
+            {% if c.is_verified %}<span class="badge bg-success rounded-pill">Verified</span>{% endif %}
+          </div>
+          <p class="small text-muted mb-3">{{ c.tagline|truncatewords:16 }}</p>
+          <a href="{% url 'creator_public_profile' c.slug %}" class="btn btn-sm btn-outline-primary rounded-pill mt-auto align-self-start">View Profile →</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-muted">Onboard as one of Hyderabad's founding 50 creators today!</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

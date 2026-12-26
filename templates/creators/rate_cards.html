@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Promotional Rate Card | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Promotional Rate Card</h1>
+      <p class="text-muted mb-0">Set clear starting prices (in ₹ INR) for your promotional deliverables.</p>
+    </div>
+    <a href="{% url 'creator_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Add Service Price</h2>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              {% if field.name == 'is_active' %}
+                <div class="form-check">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+              {% else %}
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              {% endif %}
+              {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-success rounded-pill w-100">Add to Rate Card</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Current Services</h2>
+        {% if rate_cards %}
+          {% for card in rate_cards %}
+            <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-bold">{{ card.display_title }}</div>
+                <div class="text-success fw-semibold">₹{{ card.price|floatformat:0 }}</div>
+                {% if card.description %}<p class="small text-muted mb-1">{{ card.description }}</p>{% endif %}
+                <small class="text-muted">{{ card.turnaround_days }} day delivery · {{ card.revisions_included }} revision(s)</small>
+              </div>
+              <form method="post" action="{% url 'creator_rate_card_delete' card.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Delete</button>
+              </form>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">No promotional services added yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

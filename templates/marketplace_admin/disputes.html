@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Dispute Resolution | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 fw-bold mb-0">Disputes &amp; Resolution</h1><a href="{% url 'marketplace_admin_overview' %}" class="btn btn-outline-secondary btn-sm rounded-pill">← Overview</a></div>
+  {% for d in disputes %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div><strong>#{{ d.pk }} · {{ d.collaboration.campaign.title }}</strong><div class="small text-muted">Creator: {{ d.collaboration.creator.display_name }} · Raised by {{ d.raised_by.email }}</div></div>
+        <span class="badge bg-warning text-dark">{{ d.get_status_display }}</span>
+      </div>
+      <p class="small mb-3">{{ d.reason }}</p>
+      <form method="post" action="{% url 'marketplace_admin_dispute_resolve' d.pk %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-3"><select name="status" class="form-select form-select-sm"><option value="resolved_release">Release to Creator</option><option value="resolved_refund">Issue Refund</option><option value="closed">Close Dispute</option></select></div>
+        <div class="col-md-7"><input type="text" name="resolution_notes" class="form-control form-control-sm" placeholder="Resolution notes..."></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100 rounded-pill">Resolve</button></div>
+      </form>
+    </div>
+  {% empty %}<div class="card border-0 shadow-sm rounded-4 p-4 text-muted">No disputes right now.</div>{% endfor %}
+</div>
+{% endblock %}

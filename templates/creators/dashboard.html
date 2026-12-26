@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}Creator Dashboard | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Header -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" style="background: linear-gradient(135deg, #312e81 0%, #4f46e5 60%, #7c3aed 100%); color: #fff;">
+    <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <img src="{{ profile.profile_image_url }}" alt="{{ profile.display_name }}" class="rounded-circle border border-3 border-white" style="width:76px;height:76px;object-fit:cover;">
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="h3 fw-bold mb-0">{{ profile.display_name }}</h1>
+            {% if profile.is_verified %}
+              <span class="badge bg-success rounded-pill"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+            {% elif profile.verification_status == 'pending' %}
+              <span class="badge bg-warning text-dark rounded-pill"><i class="bi bi-hourglass-split me-1"></i>Pending Review</span>
+            {% else %}
+              <span class="badge bg-light text-dark rounded-pill">Unverified</span>
+            {% endif %}
+          </div>
+          <p class="mb-1 opacity-75">{{ profile.tagline|default:'Set a catchy tagline to attract Hyderabad brands.' }}</p>
+          <small class="opacity-75"><i class="bi bi-geo-alt-fill me-1"></i>{{ profile.city }}, {{ profile.state }}</small>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'creator_public_profile' profile.slug %}" class="btn btn-light btn-sm fw-semibold rounded-pill px-3" target="_blank">
+          <i class="bi bi-box-arrow-up-right me-1"></i>View Public Page
+        </a>
+        <a href="{% url 'creator_profile_edit' %}" class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3">
+          <i class="bi bi-pencil me-1"></i>Edit Profile
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+        <small class="text-muted">Social Accounts</small>
+        <div class="h3 fw-bold mb-0 text-primary">{{ social_accounts.count }}</div>
+        <a href="{% url 'creator_social_accounts' %}" class="small text-decoration-none mt-1">Manage links →</a>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+        <small class="text-muted">Rate Cards</small>
+        <div class="h3 fw-bold mb-0 text-success">{{ rate_cards.count }}</div>
+        <a href="{% url 'creator_rate_cards' %}" class="small text-decoration-none mt-1">Edit pricing →</a>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+        <small class="text-muted">Portfolio Items</small>
+        <div class="h3 fw-bold mb-0 text-info">{{ portfolio_items.count }} <span class="fs-6 text-muted">/ {{ limits.max_portfolio_items|default:3 }}</span></div>
+        <a href="{% url 'creator_portfolio' %}" class="small text-decoration-none mt-1">Manage portfolio →</a>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+        <small class="text-muted">Active Creator Plan</small>
+        <div class="h5 fw-bold mb-0 mt-1">{% if active_sub %}{{ active_sub.plan.name }}{% else %}Free Starter{% endif %}</div>
+        <small class="text-muted">{% if active_sub and active_sub.is_valid %}{{ active_sub.days_remaining }} days left{% else %}Upgrade for higher visibility{% endif %}</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left column -->
+    <div class="col-lg-8">
+      <!-- Social Accounts -->
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h2 class="h5 fw-bold mb-0"><i class="bi bi-share me-2 text-primary"></i>Connected Social Accounts</h2>
+          <a href="{% url 'creator_social_accounts' %}" class="btn btn-sm btn-outline-primary rounded-pill">Add / Manage</a>
+        </div>
+        <div class="card-body px-4 pb-4">
+          {% if social_accounts %}
+            <div class="list-group list-group-flush">
+              {% for acc in social_accounts %}
+                <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div>
+                    <span class="fw-semibold">{{ acc.get_platform_display }}</span> · <a href="{{ acc.profile_url }}" target="_blank" rel="noopener">{{ acc.handle }}</a>
+                    <div class="small text-muted">
+                      {% if acc.followers_count %}{{ acc.followers_count|floatformat:0 }} followers{% else %}Followers not provided{% endif %}
+                      {% if acc.engagement_rate %} · {{ acc.engagement_rate }}% engagement{% endif %}
+                    </div>
+                  </div>
+                  <div>
+                    {% if acc.is_api_verified %}
+                      <span class="badge bg-success-subtle text-success rounded-pill"><i class="bi bi-shield-check me-1"></i>Verified API</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary rounded-pill"><i class="bi bi-info-circle me-1"></i>Self-Reported</span>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">No social accounts linked yet. Add your Instagram, YouTube, Facebook, or X links (no passwords required).</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Rate Cards -->
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+          <h2 class="h5 fw-bold mb-0"><i class="bi bi-currency-rupee me-2 text-success"></i>Promotional Rate Card</h2>
+          <a href="{% url 'creator_rate_cards' %}" class="btn btn-sm btn-outline-success rounded-pill">Add / Manage</a>
+        </div>
+        <div class="card-body px-4 pb-4">
+          {% if rate_cards %}
+            <div class="row g-3">
+              {% for card in rate_cards %}
+                <div class="col-md-6">
+                  <div class="border rounded-3 p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <span class="fw-semibold">{{ card.display_title }}</span>
+                      <span class="fw-bold text-success">₹{{ card.price|floatformat:0 }}</span>
+                    </div>
+                    <small class="text-muted d-block mt-1">{{ card.turnaround_days }}d delivery · {{ card.revisions_included }} revision(s)</small>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">No promotional services priced yet. Add rates for Instagram Reels, Stories, YouTube Shorts, and more.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Plans & Verification -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-2">Profile Verification</h2>
+          <p class="small text-muted">Verified creator badges are reviewed manually by the QRouteX team. We never fabricate badges or ask for social media passwords.</p>
+          {% if profile.verification_status == 'unverified' or profile.verification_status == 'rejected' %}
+            <form method="post" action="{% url 'creator_request_verification' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100">Request Verification Review</button>
+            </form>
+          {% elif profile.verification_status == 'pending' %}
+            <span class="badge bg-warning text-dark rounded-pill w-100 py-2">Under Admin Review</span>
+          {% else %}
+            <span class="badge bg-success rounded-pill w-100 py-2"><i class="bi bi-patch-check-fill me-1"></i>Verified Creator</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-3">Creator Subscription Plans</h2>
+          {% for plan in creator_plans %}
+            <div class="border rounded-3 p-3 mb-2 {% if active_sub and active_sub.plan_id == plan.id %}border-primary bg-light{% endif %}">
+              <div class="d-flex justify-content-between align-items-center">
+                <strong>{{ plan.name }}</strong>
+                <span class="fw-bold text-primary">₹{{ plan.price|floatformat:0 }}/mo</span>
+              </div>
+              <small class="text-muted d-block mb-2">{% if plan.annual_price %}or ₹{{ plan.annual_price|floatformat:0 }}/yr{% endif %}</small>
+              <a href="{% url 'checkout' plan.code %}" class="btn btn-sm {% if active_sub and active_sub.plan_id == plan.id %}btn-outline-secondary{% else %}btn-primary{% endif %} rounded-pill w-100">
+                {% if active_sub and active_sub.plan_id == plan.id %}Current Plan{% else %}Choose {{ plan.name }}{% endif %}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

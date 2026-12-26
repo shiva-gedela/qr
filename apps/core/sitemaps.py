@@ -22,7 +22,11 @@ class StaticViewSitemap(Sitemap):
     protocol = 'https'
 
     def items(self):
-        return ['home', 'event_list', 'business_list', 'pricing', 'about']
+        return [
+            'home', 'event_list', 'business_list', 'pricing', 'about',
+            'explore_creators', 'how_it_works', 'for_influencers',
+            'for_businesses', 'hyderabad_marketplace', 'contact_page', 'help_center',
+        ]
 
     def location(self, item):
         return reverse(item)
@@ -51,7 +55,24 @@ class BusinessSitemap(Sitemap):
     protocol = 'https'
 
     def items(self):
-        return Business.objects.filter(is_active=True).order_by('-updated_at')
+        return Business.objects.filter(is_active=True, allow_public_indexing=True).order_by('-updated_at')
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+    def location(self, obj):
+        return obj.get_absolute_url()
+
+
+class CreatorSitemap(Sitemap):
+    """Sitemap for active creators who explicitly opted in to public indexing."""
+    priority = 0.85
+    changefreq = 'weekly'
+    protocol = 'https'
+
+    def items(self):
+        from apps.creators.models import CreatorProfile
+        return CreatorProfile.objects.filter(is_active=True, allow_public_indexing=True).order_by('-updated_at')
 
     def lastmod(self, obj):
         return obj.updated_at

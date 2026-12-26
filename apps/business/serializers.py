@@ -38,9 +38,13 @@ class BusinessListSerializer(serializers.ModelSerializer):
             'id', 'uuid', 'name', 'tagline', 'category', 'category_display',
             'slug', 'logo', 'logo_url', 'cover_image', 'cover_image_url',
             'city', 'state', 'phone', 'is_active', 'is_verified',
+            'verification_status', 'is_featured',
             'service_count', 'qr_code', 'created_at', 'updated_at',
         ]
-        read_only_fields = ['id', 'uuid', 'slug', 'created_at', 'updated_at']
+        read_only_fields = [
+            'id', 'uuid', 'slug', 'is_verified', 'verification_status',
+            'is_featured', 'created_at', 'updated_at',
+        ]
 
     def get_service_count(self, obj):
         return obj.services.count()
@@ -66,10 +70,15 @@ class BusinessDetailSerializer(serializers.ModelSerializer):
             'instagram', 'facebook', 'twitter', 'linkedin', 'youtube',
             'address', 'city', 'state', 'pincode', 'maps_url', 'full_address',
             'working_hours', 'is_active', 'is_verified',
+            'verification_status', 'gst_number', 'target_cities',
+            'is_featured', 'featured_until', 'allow_public_indexing',
             'whatsapp_url', 'phone_url', 'services', 'qr_code',
             'created_at', 'updated_at',
         ]
-        read_only_fields = ['id', 'uuid', 'owner', 'slug', 'created_at', 'updated_at']
+        read_only_fields = [
+            'id', 'uuid', 'owner', 'slug', 'is_verified', 'verification_status',
+            'is_featured', 'featured_until', 'created_at', 'updated_at',
+        ]
 
 
 class BusinessPublicSerializer(serializers.ModelSerializer):

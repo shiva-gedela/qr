@@ -25,30 +25,53 @@ from reportlab.lib import colors
 
 class SubscriptionPlan(models.Model):
     """
-    Tiered subscription plan definition.
-    Four core plans:
-    1. Free Plan
-    2. Premium Event Website Plan
-    3. Wedding Package
-    4. Business Annual Subscription
+    Tiered subscription plan definition supporting:
+    - Existing Event & QR plans (free, premium_event, wedding_package, business_annual)
+    - Creator Marketplace plans (creator_basic, creator_pro, creator_elite)
+    - Business Advertiser plans (business_starter, business_growth, business_pro)
     """
 
     PLAN_CODES = [
+        # Existing Event / QR plans (preserved)
         ('free', 'Free Plan'),
         ('premium_event', 'Premium Event Website Plan'),
         ('wedding_package', 'Wedding Package'),
         ('business_annual', 'Business Annual Subscription'),
+        # Creator Marketplace plans
+        ('creator_basic', 'Creator Basic'),
+        ('creator_pro', 'Creator Pro'),
+        ('creator_elite', 'Creator Elite'),
+        # Business Advertiser plans
+        ('business_starter', 'Business Starter'),
+        ('business_growth', 'Business Growth'),
+        ('business_pro', 'Business Pro'),
+    ]
+
+    AUDIENCE_CHOICES = [
+        ('event', 'Events & QR'),
+        ('creator', 'Creator / Influencer'),
+        ('business', 'Business / Advertiser'),
+    ]
+
+    BILLING_CYCLE_CHOICES = [
+        ('monthly', 'Monthly'),
+        ('yearly', 'Yearly'),
+        ('lifetime', 'Lifetime'),
     ]
 
     id = models.BigAutoField(primary_key=True)
     code = models.CharField(max_length=50, unique=True, choices=PLAN_CODES)
+    audience = models.CharField(max_length=20, choices=AUDIENCE_CHOICES, default='event')
+    billing_cycle = models.CharField(max_length=20, choices=BILLING_CYCLE_CHOICES, default='yearly')
     name = models.CharField(max_length=120)
     badge = models.CharField(max_length=50, blank=True, help_text="e.g. POPULAR, BEST VALUE")
     description = models.TextField(help_text="Summary of plan benefits")
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, help_text="Base price (monthly for marketplace plans, annual/one-time for legacy plans)")
+    annual_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Optional discounted yearly price for monthly plans")
     duration_days = models.PositiveIntegerField(default=0, help_text="Duration in days (0 = lifetime)")
+    commission_percent = models.DecimalField(max_digits=5, decimal_places=2, default=10.00, help_text="Default campaign commission % associated with plan")
 
-    # Entitlements & Feature Flags
+    # Legacy Event/QR Entitlements & Feature Flags (preserved)
     max_events = models.PositiveIntegerField(default=1)
     max_storage_mb = models.PositiveIntegerField(default=50)
     custom_qr_allowed = models.BooleanField(default=False)
@@ -56,6 +79,10 @@ class SubscriptionPlan(models.Model):
     business_profile_allowed = models.BooleanField(default=False)
     tabletop_standee_pdf = models.BooleanField(default=False)
     remove_branding = models.BooleanField(default=False)
+
+    # Admin-editable Marketplace Features & Limits
+    features_json = models.JSONField(default=list, blank=True, help_text="List of feature bullets displayed on pricing cards")
+    limits_json = models.JSONField(default=dict, blank=True, help_text="Key-value plan quotas e.g. max_campaigns, max_collab_requests")
 
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
@@ -66,10 +93,10 @@ class SubscriptionPlan(models.Model):
         db_table = 'subscription_plans'
         verbose_name = 'Subscription Plan'
         verbose_name_plural = 'Subscription Plans'
-        ordering = ['order', 'price']
+        ordering = ['audience', 'order', 'price']
 
     def __str__(self):
-        return f"{self.name} - ₹{self.price:,.2f}"
+        return f"[{self.get_audience_display()}] {self.name} - ₹{self.price:,.2f}"
 
     @property
     def is_free(self):
@@ -79,6 +106,25 @@ class SubscriptionPlan(models.Model):
     def price_in_paise(self):
         """Razorpay expects amounts in integer paise (1 INR = 100 paise)."""
         return int(self.price * 100)
+
+    def get_effective_price(self, billing_cycle=None):
+        """Return the INR price for the requested billing cycle."""
+        cycle = billing_cycle or self.billing_cycle
+        if cycle == 'yearly' and self.annual_price is not None:
+            return self.annual_price
+        return self.price
+
+    def get_duration_for_cycle(self, billing_cycle=None):
+        """Return duration in days for the requested billing cycle."""
+        cycle = billing_cycle or self.billing_cycle
+        if cycle == 'lifetime' or self.duration_days == 0:
+            return 0
+        if cycle == 'yearly':
+            return 365
+        if cycle == 'monthly':
+            return 30
+        return self.duration_days
+
 
 
 class Subscription(models.Model):
@@ -109,6 +155,11 @@ class Subscription(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
     start_date = models.DateTimeField(default=timezone.now)
     end_date = models.DateTimeField(null=True, blank=True, help_text="Null for lifetime free plan")
+    billing_cycle = models.CharField(
+        max_length=20,
+        choices=SubscriptionPlan.BILLING_CYCLE_CHOICES,
+        default='monthly',
+    )
     auto_renew = models.BooleanField(default=False)
     razorpay_subscription_id = models.CharField(max_length=100, blank=True)
 
@@ -325,6 +376,15 @@ class AuditLog(models.Model):
         ('SUBSCRIPTION_UPGRADE', 'Subscription Upgraded'),
         ('PAYMENT_SUCCESS', 'Payment Succeeded'),
         ('PAYMENT_FAILED', 'Payment Failed'),
+        ('ROLE_UPDATED', 'Marketplace Role Updated'),
+        ('ACCOUNT_DELETION_REQUEST', 'Account Deletion Requested'),
+        ('CREATOR_VERIFY', 'Creator Verified'),
+        ('CREATOR_REJECT', 'Creator Verification Rejected'),
+        ('CAMPAIGN_MODERATE', 'Campaign Moderated'),
+        ('DISPUTE_RESOLVE', 'Dispute Resolved'),
+        ('REFUND_ISSUED', 'Refund Issued'),
+        ('PAYOUT_PROCESSED', 'Payout Processed'),
+        ('PLAN_UPDATED', 'Subscription Plan Updated'),
     ]
 
     id = models.BigAutoField(primary_key=True)

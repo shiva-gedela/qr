@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Social Accounts | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Social Media Accounts</h1>
+      <p class="text-muted mb-0">Add public profile links only. QRouteX never asks for your social media passwords.</p>
+    </div>
+    <a href="{% url 'creator_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill">← Dashboard</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Link a Social Profile</h2>
+        <div class="alert alert-info small py-2">
+          Links added here are labeled <strong>Self-Reported</strong> until verified via an official platform API integration.
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary rounded-pill w-100">Save Social Link</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Your Connected Accounts</h2>
+        {% if accounts %}
+          <div class="list-group list-group-flush">
+            {% for acc in accounts %}
+              <div class="list-group-item px-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <div class="fw-semibold">{{ acc.get_platform_display }} · <a href="{{ acc.profile_url }}" target="_blank" rel="noopener">{{ acc.handle }}</a></div>
+                  <small class="text-muted">
+                    {% if acc.followers_count %}{{ acc.followers_count }} followers{% else %}Followers not entered{% endif %}
+                    {% if acc.engagement_rate %} · {{ acc.engagement_rate }}% engagement{% endif %}
+                    · <span class="badge {% if acc.is_api_verified %}bg-success{% else %}bg-secondary{% endif %}">{% if acc.is_api_verified %}Verified API{% else %}Self-Reported{% endif %}</span>
+                  </small>
+                </div>
+                <form method="post" action="{% url 'creator_social_account_delete' acc.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Remove</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No social profiles added yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

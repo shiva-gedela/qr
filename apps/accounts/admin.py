@@ -11,15 +11,27 @@ from .models import User
 class UserAdmin(BaseUserAdmin):
     """Custom admin for the extended User model."""
 
-    list_display = ['email', 'get_full_name', 'phone', 'email_verified', 'is_premium', 'is_active', 'created_at']
-    list_filter = ['email_verified', 'is_premium', 'is_active', 'is_staff']
-    search_fields = ['email', 'first_name', 'last_name', 'phone']
+    list_display = [
+        'email', 'get_full_name', 'primary_role', 'is_creator', 'is_business',
+        'city', 'email_verified', 'is_premium', 'is_active', 'created_at',
+    ]
+    list_filter = [
+        'primary_role', 'is_creator', 'is_business',
+        'email_verified', 'is_premium', 'is_active', 'is_staff',
+    ]
+    search_fields = ['email', 'first_name', 'last_name', 'phone', 'city']
     ordering = ['-created_at']
-    readonly_fields = ['created_at', 'updated_at', 'email_verification_token']
+    readonly_fields = ['created_at', 'updated_at', 'email_verification_token', 'terms_accepted_at', 'deletion_requested_at']
 
     fieldsets = BaseUserAdmin.fieldsets + (
         ('QRouteX Fields', {
-            'fields': ('phone', 'avatar', 'bio', 'email_verified', 'email_verification_token', 'is_premium'),
+            'fields': ('phone', 'avatar', 'bio', 'city', 'preferred_language', 'email_verified', 'email_verification_token', 'is_premium'),
+        }),
+        ('Marketplace Roles', {
+            'fields': ('primary_role', 'is_creator', 'is_business'),
+        }),
+        ('Privacy & Consent', {
+            'fields': ('marketing_consent', 'terms_accepted_at', 'deletion_requested_at'),
         }),
         ('Timestamps', {
             'fields': ('created_at', 'updated_at'),

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Launch Campaign | {{ SITE_NAME }}{% endblock %}
+{% block robots_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 780px;">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+    <h1 class="h3 fw-bold mb-1">Create Influencer Campaign</h1>
+    <p class="text-muted mb-4">Active campaigns used: {{ active_count }} / {{ max_active }} on your current plan.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          {% if field.name == 'disclosure_required' %}
+            <div class="form-check">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}</div>
+          {% else %}
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+          {% endif %}
+          {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary rounded-pill px-4">Save Campaign</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Explore Creators &amp; Influencers | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Discover verified creators and local influencers across Hyderabad and India by category, platform, followers, and promotional budget.{% endblock %}
+
+{% block content %}
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #7c3aed 100%);">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-info text-dark rounded-pill mb-2">Launching in Hyderabad, Telangana</span>
+        <h1 class="display-6 fw-bold mb-2">Discover Influencers &amp; Creators</h1>
+        <p class="lead opacity-85 mb-0">Filter by niche, city, platform, audience size, and budget. Transparent rate cards &amp; honest data provenance.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        {% if user.is_authenticated %}
+          <a href="{% url 'saved_creators' %}" class="btn btn-light rounded-pill px-4 fw-semibold"><i class="bi bi-bookmark-heart me-1"></i>Saved Shortlist</a>
+        {% else %}
+          <a href="{% url 'register' %}" class="btn btn-light rounded-pill px-4 fw-semibold">Join as Creator / Brand</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Filter Sidebar -->
+    <div class="col-lg-3">
+      <form method="get" class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-sliders me-1"></i>Filter Creators</h2>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Search</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name, niche, handle...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category" class="form-select form-select-sm">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">City</label>
+          <input type="text" name="city" value="{{ filters.city }}" class="form-control form-control-sm" placeholder="e.g. Hyderabad">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Platform</label>
+          <select name="platform" class="form-select form-select-sm">
+            <option value="">All Platforms</option>
+            <option value="instagram" {% if filters.platform == 'instagram' %}selected{% endif %}>Instagram</option>
+            <option value="youtube" {% if filters.platform == 'youtube' %}selected{% endif %}>YouTube</option>
+            <option value="facebook" {% if filters.platform == 'facebook' %}selected{% endif %}>Facebook</option>
+            <option value="x" {% if filters.platform == 'x' %}selected{% endif %}>X (Twitter)</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Min Followers</label>
+          <input type="number" name="min_followers" value="{{ filters.min_followers }}" class="form-control form-control-sm" placeholder="e.g. 10000">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Max Budget (₹)</label>
+          <input type="number" name="max_budget" value="{{ filters.max_budget }}" class="form-control form-control-sm" placeholder="e.g. 5000">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Availability</label>
+          <select name="availability" class="form-select form-select-sm">
+            <option value="">Any</option>
+            <option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available</option>
+            <option value="busy" {% if filters.availability == 'busy' %}selected{% endif %}>Limited</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Sort By</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured &amp; Verified</option>
+            <option value="price_low" {% if filters.sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_high" {% if filters.sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="followers_high" {% if filters.sort == 'followers_high' %}selected{% endif %}>Followers: High to Low</option>
+            <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Top Rated</option>
+          </select>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="verified" value="true" id="verifiedOnly" {% if filters.verified %}checked{% endif %}>
+          <label class="form-check-label small" for="verifiedOnly">Verified profiles only</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100 mb-2">Apply Filters</button>
+        <a href="{% url 'explore_creators' %}" class="btn btn-outline-secondary btn-sm rounded-pill w-100">Reset</a>
+      </form>
+    </div>
+
+    <!-- Creator Grid -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-muted small">Showing <strong>{{ result_count }}</strong> creator(s)</span>
+        <a href="{% url 'hyderabad_marketplace' %}" class="small text-decoration-none"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Hyderabad Launch Hub →</a>
+      </div>
+
+      <div class="row g-4">
+        {% for c in creators %}
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                  <img src="{{ c.profile_image_url }}" alt="{{ c.display_name }}" class="rounded-circle border" style="width:60px;height:60px;object-fit:cover;">
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <h2 class="h6 fw-bold mb-0">{{ c.display_name }}</h2>
+                      {% if c.is_verified %}<span class="badge bg-success rounded-pill"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>{% endif %}
+                      {% if c.is_featured %}<span class="badge bg-warning text-dark rounded-pill">Featured</span>{% endif %}
+                    </div>
+                    <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ c.city }}, {{ c.state }}</small>
+                  </div>
+                </div>
+                <p class="small text-muted mb-3">{{ c.tagline|default:c.bio|truncatewords:18 }}</p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  {% for cat in c.categories.all %}
+                    <span class="badge bg-light text-dark border rounded-pill">{{ cat.name }}</span>
+                  {% endfor %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3 small">
+                  {% for acc in c.social_accounts.all %}
+                    <span class="badge {% if acc.is_api_verified %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %} rounded-pill">
+                      {{ acc.get_platform_display }}{% if acc.followers_count %} · {{ acc.followers_count }}{% endif %}
+                      {% if acc.is_api_verified %}✓{% else %}*{% endif %}
+                    </span>
+                  {% endfor %}
+                </div>
+                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                  <div>
+                    <small class="text-muted d-block">Starting at</small>
+                    <strong class="text-success">{% if c.starting_price %}₹{{ c.starting_price|floatformat:0 }}{% else %}Custom{% endif %}</strong>
+                  </div>
+                  <div class="d-flex gap-2">
+                    {% if user.is_authenticated %}
+                      <form method="post" action="{% url 'toggle_save_creator' c.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm {% if c.pk in saved_ids %}btn-danger{% else %}btn-outline-secondary{% endif %} rounded-pill" title="Shortlist">
+                          <i class="bi {% if c.pk in saved_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+                    <a href="{% url 'creator_public_profile' c.slug %}" class="btn btn-primary btn-sm rounded-pill px-3">View Profile</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+              <i class="bi bi-search display-5 mb-2"></i>
+              <p class="mb-2">No creators matched your filters yet.</p>
+              <a href="{% url 'explore_creators' %}" class="btn btn-outline-primary btn-sm rounded-pill">Clear Filters</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="small text-muted mt-3">* Metrics marked with <code>*</code> are self-reported by creators; metrics marked with <code>✓</code> are verified via official platform APIs.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -186,13 +186,19 @@ class BookingCancelAPIView(generics.GenericAPIView):
 
     def post(self, request, booking_code):
         booking = get_object_or_404(BusinessBooking, booking_code=booking_code)
-        # Check permissions: owner, creator, or customer phone match
+        # Check permissions: owner, creator, or matching guest phone
         user = request.user
         phone = request.data.get('phone', '').strip()
         if user.is_authenticated:
-            is_authorized = (booking.customer_user == user) or (booking.business.owner == user)
+            is_authorized = (booking.customer_user == user) or (booking.business.owner == user) or user.is_staff
         else:
-            is_authorized = (phone and booking.customer_phone == phone) or True
+            is_authorized = bool(phone and booking.customer_phone == phone)
+
+        if not is_authorized:
+            return Response(
+                {'error': 'You are not authorized to cancel this booking.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         booking.status = 'cancelled'
         booking.save(update_fields=['status', 'updated_at'])
@@ -223,4 +229,64 @@ class VendorBookingStatusAPIView(generics.GenericAPIView):
             'message': f'Booking status updated to {new_status}.',
             'booking': BusinessBookingSerializer(booking).data,
         }, status=status.HTTP_200_OK)
+
+
+class AdvertiserDashboardAPIView(generics.GenericAPIView):
+    """GET /api/business/advertiser/dashboard/ - Aggregated Advertiser Dashboard payload."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from apps.subscriptions.models import SubscriptionPlan
+        from apps.subscriptions.serializers import SubscriptionSerializer, SubscriptionPlanSerializer
+        from apps.subscriptions.services import seed_default_plans
+        from .services import get_active_business_subscription, get_business_limits
+
+        businesses = Business.objects.filter(owner=request.user).prefetch_related('services', 'bookings')
+        active_sub = get_active_business_subscription(request.user)
+        limits = get_business_limits(request.user)
+        plans = SubscriptionPlan.objects.filter(audience='business', is_active=True).order_by('order', 'price')
+        if not plans.exists():
+            seed_default_plans()
+            plans = SubscriptionPlan.objects.filter(audience='business', is_active=True).order_by('order', 'price')
+
+        return Response({
+            'businesses': BusinessListSerializer(businesses, many=True).data,
+            'subscription': SubscriptionSerializer(active_sub).data if active_sub else None,
+            'limits': limits,
+            'plans': SubscriptionPlanSerializer(plans, many=True).data,
+            'stats': {
+                'business_count': businesses.count(),
+                'verified_count': businesses.filter(verification_status='verified').count(),
+                'total_bookings': sum(b.bookings.count() for b in businesses),
+            },
+        })
+
+
+class BusinessRequestVerificationAPIView(generics.GenericAPIView):
+    """POST /api/business/<pk>/request-verification/ - Owner requests advertiser verification."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        from apps.subscriptions.models import AuditLog
+
+        business = get_object_or_404(Business, pk=pk, owner=request.user)
+        if business.verification_status == 'verified' or business.is_verified:
+            return Response({'message': 'Business is already verified.', 'verification_status': 'verified'})
+        business.verification_status = 'pending'
+        business.save(update_fields=['verification_status', 'updated_at'])
+        AuditLog.objects.create(
+            user=request.user,
+            action='ROLE_UPDATED',
+            resource_type='Business',
+            resource_id=str(business.pk),
+            ip_address=request.META.get('REMOTE_ADDR', ''),
+            details=f"API verification request for business '{business.name}'.",
+        )
+        return Response({
+            'message': 'Verification request submitted for admin review.',
+            'verification_status': 'pending',
+        })
+
 

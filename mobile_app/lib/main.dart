@@ -3,6 +3,12 @@ import 'constants.dart';
 import 'services/auth_service.dart';
 import 'services/theme_service.dart';
 import 'screens/home_screen.dart';
+import 'screens/marketplace/marketplace_hub_screen.dart';
+import 'screens/auth/role_selector_screen.dart';
+import 'screens/onboarding/marketplace_onboarding_screen.dart';
+import 'screens/payouts/earnings_wallet_screen.dart';
+import 'screens/creators/creator_dashboard_screen.dart';
+import 'screens/business/advertiser_dashboard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +38,12 @@ class QRouteXApp extends StatelessWidget {
           initialRoute: '/',
           routes: {
             '/': (_) => const HomeScreen(),
+            '/marketplace': (_) => const MarketplaceHubScreen(),
+            '/roles': (_) => const RoleSelectorScreen(),
+            '/onboarding': (_) => const MarketplaceOnboardingScreen(),
+            '/earnings': (_) => const EarningsWalletScreen(),
+            '/creators/dashboard': (_) => const CreatorDashboardScreen(),
+            '/business/advertiser': (_) => const AdvertiserDashboardScreen(),
           },
           onGenerateRoute: (settings) {
             // Deep Link Handler for Android App Links & Universal Links
