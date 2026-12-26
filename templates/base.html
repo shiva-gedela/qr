@@ -70,8 +70,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- HTML5 QR Code Scanner Library for Browser Camera & Image Decode -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <!-- Custom CSS -->
+    <!-- Custom CSS & Centralized Design System -->
     <link href="/static/css/main.css" rel="stylesheet">
+    <link href="/static/css/design_system.css" rel="stylesheet">
 
     <!-- Schema.org JSON-LD Structured Data Block -->
     {% block schema_markup %}
@@ -495,64 +496,57 @@
 </div>
 
 <!-- ═══ FOOTER ════════════════════════════════════════════════════════════════ -->
-<footer class="text-light mt-auto py-5" style="background: #090d16; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+<footer class="qrx-footer mt-auto py-5" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-4 col-md-6">
-                <!-- Brand -->
-                <a class="brand-logo mb-3 d-inline-flex align-items-center gap-2 text-decoration-none" href="/">
-                    <img src="/static/images/app_logo.png" alt="QRouteX" style="width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));">
-                    <span class="brand-text text-white">QRoute<span class="text-warning">X</span></span>
+                <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="/">
+                    <img src="/static/images/app_logo.png" alt="QRouteX" style="width: 38px; height: 38px; object-fit: contain;">
+                    <span class="fs-4 fw-bold text-white">QRoute<span class="text-info">X</span></span>
                 </a>
-                <p class="text-white-50 small mb-3" style="line-height: 1.7; max-width: 340px;">
-                    World-Class Smart Event QR Codes with instant turn-by-turn Google Maps GPS redirection, verified vendor bookings, Uber &amp; Rapido integration, and live guest celebration moments.
+                <p class="small text-white-50 mb-3" style="line-height: 1.7; max-width: 340px;">
+                    Scan. Navigate. Arrive. Connect. Grow. — Influencer Marketing Marketplace, Smart Event QR Passes, GPS Navigation, and Digital Business Profiles launching in Hyderabad, Telangana.
                 </p>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <span class="badge bg-dark text-warning border border-secondary border-opacity-25 px-3 py-2 rounded-pill small">
-                        <i class="bi bi-globe me-1"></i>qroutex.com
-                    </span>
-                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill small">
-                        <i class="bi bi-shield-check me-1"></i>99.9% Uptime
-                    </span>
-                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill small">
-                        <i class="bi bi-patch-check-fill me-1"></i>ISO Compliant
-                    </span>
-                </div>
+                <span class="badge bg-white bg-opacity-10 text-white rounded-pill px-3 py-2 small">
+                    <i class="bi bi-geo-alt-fill text-info me-1"></i>Hyderabad, Telangana, India
+                </span>
             </div>
 
             <div class="col-lg-2 col-md-3 col-6">
-                <h6 class="fw-bold text-white mb-3 text-uppercase fs-xs tracking-wider">Platform</h6>
+                <h6 class="fw-bold text-white mb-3 text-uppercase small">Marketplace</h6>
                 <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                    <li><a href="/" class="text-white-50 text-decoration-none">Home</a></li>
-                    <li><a href="/events/" class="text-white-50 text-decoration-none">Explore Events</a></li>
-                    <li><a href="/pricing/" class="text-white-50 text-decoration-none">Pricing Plans</a></li>
-                    <li><a href="/business/" class="text-white-50 text-decoration-none">Vendor Marketplace</a></li>
-                    <li><a href="/about/" class="text-white-50 text-decoration-none">About QRouteX</a></li>
-                    <li><a href="/accounts/register/" class="text-white-50 text-decoration-none">Get Started Free</a></li>
+                    <li><a href="/marketplace/creators/">Explore Creators</a></li>
+                    <li><a href="/campaigns/">Campaigns</a></li>
+                    <li><a href="/marketplace/for-influencers/">For Influencers</a></li>
+                    <li><a href="/marketplace/for-businesses/">For Businesses</a></li>
+                    <li><a href="/marketplace/hyderabad/">Hyderabad Hub</a></li>
+                    <li><a href="/pricing/">Pricing</a></li>
                 </ul>
             </div>
 
             <div class="col-lg-3 col-md-3 col-6">
-                <h6 class="fw-bold text-white mb-3 text-uppercase fs-xs tracking-wider">6 Core Occasions</h6>
+                <h6 class="fw-bold text-white mb-3 text-uppercase small">Platform &amp; Legal</h6>
                 <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                    <li class="text-white-50">💍 Wedding &amp; Reception</li>
-                    <li class="text-white-50">🎂 Birthday Celebration</li>
-                    <li class="text-white-50">💑 Engagement Ceremony</li>
-                    <li class="text-white-50">❤️ Wedding Anniversary</li>
-                    <li class="text-white-50">🏠 Housewarming (Griha Pravesh)</li>
-                    <li class="text-white-50">🎓 Graduation Ceremony</li>
+                    <li><a href="/events/">Events &amp; QR Passes</a></li>
+                    <li><a href="/business/">Business Cards</a></li>
+                    <li><a href="/about/">About QRouteX</a></li>
+                    <li><a href="/marketplace/how-it-works/">How It Works</a></li>
+                    <li><a href="/marketplace/help/">Help Center</a></li>
+                    <li><a href="/marketplace/contact/">Contact &amp; Support</a></li>
+                    <li><a href="/marketplace/privacy/">Privacy Policy</a></li>
+                    <li><a href="/marketplace/terms/">Terms &amp; Conditions</a></li>
+                    <li><a href="/marketplace/refund-policy/">Refund Policy</a></li>
                 </ul>
             </div>
 
             <div class="col-lg-3 col-md-12">
-                <h6 class="fw-bold text-white mb-3 text-uppercase fs-xs tracking-wider">Mobile &amp; Support</h6>
-                <p class="text-white-50 small mb-2"><i class="bi bi-envelope me-2 text-warning"></i>support@qroutex.com</p>
-                <p class="text-white-50 small mb-3"><i class="bi bi-compass me-2 text-danger"></i>Turn-by-Turn GPS Navigation</p>
-                <a href="https://github.com/shiva-gedela/qr/releases/download/v1.1.0/QRouteX-v1.1.0.apk" class="btn btn-outline-warning btn-sm d-inline-flex align-items-center gap-2 rounded-pill px-3 py-2">
+                <h6 class="fw-bold text-white mb-3 text-uppercase small">Mobile App</h6>
+                <p class="small text-white-50 mb-2"><i class="bi bi-envelope me-2 text-info"></i>support@qroutex.com</p>
+                <a href="https://github.com/shiva-gedela/qr/releases/latest/download/QRouteX-latest.apk" class="btn btn-info text-dark fw-semibold btn-sm d-inline-flex align-items-center gap-2 rounded-pill px-3 py-2 mt-2">
                     <i class="bi bi-android2 fs-5"></i>
                     <div class="text-start">
                         <span class="d-block fw-bold" style="font-size: 0.8rem; line-height: 1.1;">Download Android App</span>
-                        <small class="text-white-50" style="font-size: 0.65rem;">QRouteX v1.1.0 APK (Production Edition)</small>
+                        <small style="font-size: 0.65rem;">Latest Release APK</small>
                     </div>
                 </a>
             </div>
@@ -560,14 +554,9 @@
 
         <hr class="border-secondary border-opacity-25 my-4">
 
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-            <p class="text-white-50 small mb-0">&copy; 2026 QRouteX (<a href="https://qroutex.com" class="text-warning text-decoration-none">qroutex.com</a>). All rights reserved.</p>
-            <div class="d-flex gap-3">
-                <a href="https://qroutex.com" class="text-white-50 hover-text-white"><i class="bi bi-globe fs-5"></i></a>
-                <a href="#" class="text-white-50 hover-text-white"><i class="bi bi-instagram fs-5"></i></a>
-                <a href="#" class="text-white-50 hover-text-white"><i class="bi bi-youtube fs-5"></i></a>
-                <a href="#" class="text-white-50 hover-text-white"><i class="bi bi-twitter-x fs-5"></i></a>
-            </div>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-white-50">
+            <p class="mb-0">&copy; 2026 QRouteX (qroutex.com). All rights reserved.</p>
+            <p class="mb-0">Draft legal policies subject to review before public launch.</p>
         </div>
     </div>
 </footer>

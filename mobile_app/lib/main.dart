@@ -9,6 +9,9 @@ import 'screens/onboarding/marketplace_onboarding_screen.dart';
 import 'screens/payouts/earnings_wallet_screen.dart';
 import 'screens/creators/creator_dashboard_screen.dart';
 import 'screens/business/advertiser_dashboard_screen.dart';
+import 'screens/splash/splash_screen.dart';
+import 'screens/notifications/notifications_screen.dart';
+import 'screens/settings/settings_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +24,7 @@ void main() async {
 class QRouteXApp extends StatelessWidget {
   final bool isLoggedIn;
 
-  const QRouteXApp({Key? key, required this.isLoggedIn}) : super(key: key);
+  const QRouteXApp({super.key, required this.isLoggedIn});
 
   @override
   Widget build(BuildContext context) {
@@ -38,12 +41,15 @@ class QRouteXApp extends StatelessWidget {
           initialRoute: '/',
           routes: {
             '/': (_) => const HomeScreen(),
+            '/splash': (_) => const SplashScreen(),
             '/marketplace': (_) => const MarketplaceHubScreen(),
             '/roles': (_) => const RoleSelectorScreen(),
             '/onboarding': (_) => const MarketplaceOnboardingScreen(),
             '/earnings': (_) => const EarningsWalletScreen(),
             '/creators/dashboard': (_) => const CreatorDashboardScreen(),
             '/business/advertiser': (_) => const AdvertiserDashboardScreen(),
+            '/notifications': (_) => const NotificationsScreen(),
+            '/settings': (_) => const SettingsScreen(),
           },
           onGenerateRoute: (settings) {
             // Deep Link Handler for Android App Links & Universal Links

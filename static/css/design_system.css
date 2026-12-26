@@ -1,0 +1,203 @@
+/* QRouteX Centralized Design System (Web)
+ * Brand: QRouteX — Scan. Navigate. Arrive. Connect. Grow.
+ * Launch Hub: Hyderabad, Telangana, India
+ */
+
+:root {
+  /* Brand Palette */
+  --qrx-primary: #4f46e5;
+  --qrx-primary-dark: #312e81;
+  --qrx-primary-midnight: #1e1b4b;
+  --qrx-primary-light: #6366f1;
+  --qrx-violet: #7c3aed;
+  --qrx-cyan: #06b6d4;
+  --qrx-amber: #f59e0b;
+  --qrx-emerald: #10b981;
+  --qrx-rose: #ef4444;
+
+  /* Neutrals */
+  --qrx-bg: #f8fafc;
+  --qrx-surface: #ffffff;
+  --qrx-surface-muted: #f1f5f9;
+  --qrx-dark-bg: #0f172a;
+  --qrx-dark-surface: #1e293b;
+  --qrx-ink: #0f172a;
+  --qrx-muted: #64748b;
+  --qrx-border: #e2e8f0;
+
+  /* Gradients */
+  --qrx-gradient-hero: linear-gradient(135deg, #0f172a 0%, #1e1b4b 42%, #4f46e5 78%, #7c3aed 100%);
+  --qrx-gradient-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --qrx-gradient-cyan: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+
+  /* Radii */
+  --qrx-radius-sm: 10px;
+  --qrx-radius-md: 16px;
+  --qrx-radius-lg: 22px;
+  --qrx-radius-pill: 999px;
+
+  /* Shadows */
+  --qrx-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --qrx-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --qrx-shadow-lg: 0 20px 45px -10px rgba(79, 70, 229, 0.22);
+
+  /* Typography */
+  --qrx-font-display: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, sans-serif;
+  --qrx-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--qrx-font-body);
+  background-color: var(--qrx-bg);
+  color: var(--qrx-ink);
+}
+
+h1, h2, h3, h4, .qrx-display {
+  font-family: var(--qrx-font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Cards & Surfaces */
+.qrx-card {
+  background: var(--qrx-surface);
+  border: 1px solid var(--qrx-border);
+  border-radius: var(--qrx-radius-md);
+  box-shadow: var(--qrx-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.qrx-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--qrx-shadow-md);
+  border-color: rgba(79, 70, 229, 0.28);
+}
+
+.qrx-glass {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+/* Hero */
+.qrx-hero {
+  background: var(--qrx-gradient-hero);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.qrx-hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.qrx-badge-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--qrx-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--qrx-primary);
+}
+
+.qrx-btn-brand {
+  background: var(--qrx-gradient-brand);
+  color: #fff;
+  border: none;
+  border-radius: var(--qrx-radius-pill);
+  font-weight: 600;
+  box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.55);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.qrx-btn-brand:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+/* Responsive Dashboard Shell */
+.qrx-dash-shell {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.qrx-dash-sidebar {
+  background: var(--qrx-surface);
+  border: 1px solid var(--qrx-border);
+  border-radius: var(--qrx-radius-md);
+  padding: 1rem;
+  position: sticky;
+  top: 84px;
+}
+
+.qrx-dash-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--qrx-radius-sm);
+  color: #334155;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.qrx-dash-link:hover,
+.qrx-dash-link.active {
+  background: #eef2ff;
+  color: var(--qrx-primary);
+}
+
+.qrx-section-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--qrx-primary);
+  margin-bottom: 0.5rem;
+  display: inline-block;
+}
+
+.qrx-empty-state {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--qrx-border);
+  border-radius: var(--qrx-radius-md);
+  background: var(--qrx-surface);
+  color: var(--qrx-muted);
+}
+
+/* Footer */
+.qrx-footer {
+  background: var(--qrx-dark-bg);
+  color: #cbd5e1;
+}
+
+.qrx-footer a {
+  color: #94a3b8;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.qrx-footer a:hover {
+  color: #fff;
+}
+
+@media (max-width: 991.98px) {
+  .qrx-dash-shell {
+    grid-template-columns: 1fr;
+  }
+  .qrx-dash-sidebar {
+    position: static;
+  }
+}

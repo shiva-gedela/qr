@@ -79,38 +79,37 @@ jobs:
 
       - name: Rename APK for release
         run: |
-          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.2.0.apk
+          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.3.0.apk
           cp mobile_app/build/app/outputs/flutter-apk/app-release.apk mobile_app/build/app/outputs/flutter-apk/QRouteX-latest.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QRouteX-v1.2.0-apk
+          name: QRouteX-v1.3.0-apk
           path: mobile_app/build/app/outputs/flutter-apk/*.apk
 
-      - name: Publish GitHub Release v1.2.0
+      - name: Publish GitHub Release v1.3.0
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.2.0
-          name: "QRouteX v1.2.0 - Influencer Marketplace & Business Promotion Edition"
+          tag_name: v1.3.0
+          name: "QRouteX v1.3.0 - Complete Redesign, JWT Refresh & Error Fixes"
           body: |
-            ## QRouteX Mobile App (v1.2.0) • Influencer Marketing Marketplace • qroutex.com
+            ## QRouteX Mobile App (v1.3.0) • Complete Redesign & Hardening Edition • qroutex.com
 
-            ### What's New in v1.2.0:
-            - **Unified Marketplace Hub** (`/marketplace`): Direct access to Explore Creators, Campaign Marketplace, Creator Dashboard, Business Advertiser Hub, Earnings & Payouts, and Role Selector.
-            - **Creator / Influencer Module**: Manage profile, social media links (Instagram, YouTube, Facebook, X) with explicit Self-Reported vs Official API Verified badges, promotional rate cards, and portfolio.
-            - **Business Advertiser Hub**: Business verification workflow, active Starter (₹499/mo), Growth (₹999/mo), and Pro (₹1,999/mo) subscription tiers, and campaign quotas.
-            - **Creator Discovery & Campaign Marketplace**: Search/filter creators (default launch city: **Hyderabad, TS**) and browse open campaigns.
-            - **Earnings & Payouts Wallet**: Milestone-based net earnings breakdown after 10% platform commission and payout history.
-            - **Marketplace Onboarding & Role Selector**: Switch cleanly between Creator, Business Owner, and Event Host roles.
-            - **JWT Authentication Ready**: Added JWT Bearer support alongside existing Token authentication.
-            - **Preserved All v1.1.0 Features**: Event QR passes, GPS navigation, check-in scanner, digital business cards, and bookings remain intact.
+            ### What's New in v1.3.0:
+            - **Centralized Design System** (`QrxTokens` matching web `design_system.css`).
+            - **JWT Storage & Refresh** in `AuthService` (alongside legacy Token compatibility) + full token cleanup on logout.
+            - **Fixed Async Context Bugs** (`use_build_context_synchronously`) in `login_screen.dart` and `my_bookings_screen.dart`.
+            - **New Screens Added**: Splash Screen, Notifications Inbox, Collaboration Messages/Chat, Creator Profile Detail, Campaign Detail, and Settings (dark mode, role switch, server URL).
+            - **Interactive Discovery**: Tap any Creator or Campaign card to view full details & rate cards.
+            - **Backend Hardening**: Added `django-cors-headers`, structured `LOGGING`, and production HTTPS/cookie security block.
+            - **Complete Website Redesign**: Modern SaaS Marketplace + Smart QR Events homepage backed by live database queries.
 
             ### Android Installation Instructions:
-            1. Download `QRouteX-v1.2.0.apk` (or `QRouteX-latest.apk`) directly to your Android device.
-            2. If Android displays *"Blocked by Play Protect"* or *"Unrecognized App"*, tap **More details** → **Install anyway**.
+            1. Download `QRouteX-v1.3.0.apk` (or `QRouteX-latest.apk`) directly to your Android device.
+            2. If Android displays *"Blocked by Play Protect"*, tap **More details** → **Install anyway**.
           files: |
-            mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.2.0.apk
+            mobile_app/build/app/outputs/flutter-apk/QRouteX-v1.3.0.apk
             mobile_app/build/app/outputs/flutter-apk/QRouteX-latest.apk
             mobile_app/build/app/outputs/flutter-apk/app-release.apk

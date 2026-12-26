@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import logging
 import uuid
 from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
@@ -7,6 +8,8 @@ from django.conf import settings
 from apps.subscriptions.models import AuditLog
 from apps.subscriptions.services import get_razorpay_client
 from .models import CampaignPayment
+
+logger = logging.getLogger('apps')
 
 
 def calculate_commission_breakdown(gross_amount, commission_percent=None, gst_percent=Decimal('18.00')):
@@ -45,6 +48,7 @@ def create_campaign_payment_order(payer, collaboration):
             })
             order_id = order['id']
         except Exception:
+            logger.exception('Razorpay campaign order creation failed for collaboration=%s', collaboration.pk)
             order_id = None
 
     if not order_id:

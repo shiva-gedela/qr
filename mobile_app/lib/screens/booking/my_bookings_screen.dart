@@ -52,10 +52,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppConstants.dangerColor),
               onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
                 Navigator.pop(context);
                 await ApiService.cancelBooking(booking.id);
+                if (!mounted) return;
                 _loadBookings();
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(content: Text('Booking has been cancelled')),
                 );
               },

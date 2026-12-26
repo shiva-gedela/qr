@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants.dart';
 import '../../services/campaign_service.dart';
+import 'campaign_detail_screen.dart';
 
 class CampaignMarketplaceScreen extends StatefulWidget {
   const CampaignMarketplaceScreen({Key? key}) : super(key: key);
@@ -62,6 +63,9 @@ class _CampaignMarketplaceScreenState extends State<CampaignMarketplaceScreen> {
                           trailing: Text(
                             '₹${c['budget'] ?? ''}',
                             style: const TextStyle(fontWeight: FontWeight.bold, color: AppConstants.successColor),
+                          ),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => CampaignDetailScreen(campaign: Map<String, dynamic>.from(c))),
                           ),
                         ),
                       );

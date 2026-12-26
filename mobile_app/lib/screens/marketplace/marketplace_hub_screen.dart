@@ -6,6 +6,8 @@ import '../creators/creator_dashboard_screen.dart';
 import '../business/advertiser_dashboard_screen.dart';
 import '../payouts/earnings_wallet_screen.dart';
 import '../auth/role_selector_screen.dart';
+import '../notifications/notifications_screen.dart';
+import '../settings/settings_screen.dart';
 
 class MarketplaceHubScreen extends StatelessWidget {
   const MarketplaceHubScreen({Key? key}) : super(key: key);
@@ -91,6 +93,22 @@ class MarketplaceHubScreen extends StatelessWidget {
             title: 'Switch Marketplace Role',
             subtitle: 'Enable Creator, Business Owner, or Event Host mode',
             page: const RoleSelectorScreen(),
+          ),
+          _hubTile(
+            context,
+            icon: Icons.notifications_outlined,
+            color: AppConstants.primaryColor,
+            title: 'Notifications',
+            subtitle: 'Collaboration invites, approvals & updates',
+            page: const NotificationsScreen(),
+          ),
+          _hubTile(
+            context,
+            icon: Icons.settings_outlined,
+            color: AppConstants.textMuted,
+            title: 'Settings',
+            subtitle: 'Dark mode, marketplace role & server URL',
+            page: const SettingsScreen(),
           ),
         ],
       ),

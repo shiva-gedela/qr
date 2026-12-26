@@ -1,1291 +1,238 @@
 {% extends 'base.html' %}
-{% block title %}QRouteX - World-Class Smart Event QR, Turn-by-Turn GPS &amp; Local Bookings{% endblock %}
+{% block title %}QRouteX — Influencer Marketing Marketplace, Smart Event QR &amp; Business Growth{% endblock %}
+{% block meta_description %}Scan. Navigate. Arrive. Connect. Grow. Discover Hyderabad influencers, launch brand promotion campaigns, and create smart event QR passes in one platform.{% endblock %}
 
 {% block content %}
-
-<!-- ══ Hero Section ════════════════════════════════════════════════════════ -->
-<section class="text-white position-relative overflow-hidden" style="background: var(--qrx-gradient-hero); padding-top: 4.5rem; padding-bottom: 3.5rem;">
-    <!-- Ambient Blur Background Elements -->
-    <div class="position-absolute" style="top: -10%; left: 10%; width: 450px; height: 450px; background: rgba(99, 102, 241, 0.22); filter: blur(120px); border-radius: 50%; pointer-events: none;"></div>
-    <div class="position-absolute" style="bottom: 5%; right: 10%; width: 500px; height: 500px; background: rgba(124, 58, 237, 0.25); filter: blur(140px); border-radius: 50%; pointer-events: none;"></div>
-
-    <div class="container position-relative" style="z-index: 2;">
-        <div class="row align-items-center g-5">
-            <!-- Left Column: Branding, City Selector, Headline & CTAs -->
-            <div class="col-lg-7 text-center text-lg-start">
-                <!-- Location & Platform Pill -->
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(12px);">
-                    <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-geo-alt-fill me-1"></i><span id="pageHeroCityLabel">Bengaluru, KA</span></span>
-                    <span class="small text-white-75">qroutex.com • Smart QR • Turn-by-Turn GPS Navigation</span>
-                </div>
-                
-                <h1 class="display-3 fw-bold mb-3 text-white" style="line-height: 1.15;">
-                    Smart Event QR with <span class="text-warning">Turn-by-Turn GPS</span> &amp; Verified Bookings
-                </h1>
-                
-                <p class="lead mb-4 text-white-75 fs-5 pe-lg-4" style="line-height: 1.6;">
-                    <strong>QRouteX</strong> transforms weddings, birthdays, and celebrations with branded digital invitation passes, instant Google Maps route navigation, Uber &amp; Rapido ride booking, and live guest moments!
-                </p>
-
-                <!-- Search & Filter Bar -->
-                <div class="card border-0 shadow-lg rounded-4 p-2 mb-4 text-dark" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(16px); max-width: 620px;">
-                    <form method="get" action="/business/" class="d-flex align-items-center gap-2">
-                        <div class="input-group">
-                            <span class="input-group-text bg-transparent border-0 text-muted ps-3"><i class="bi bi-search fs-5"></i></span>
-                            <input type="text" name="q" class="form-control border-0 py-2 shadow-none" placeholder="Search events, caterers, photographers, or restaurants...">
-                        </div>
-                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold flex-shrink-0">
-                            Search
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Quick Action Buttons Row -->
-                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
-                    <a href="/events/create/" class="btn btn-warning btn-lg px-4 py-3 fw-bold shadow-lg btn-pill">
-                        <i class="bi bi-calendar-plus-fill me-2"></i>Create Event Pass
-                    </a>
-                    <button type="button" class="btn btn-outline-light btn-lg px-4 py-3 fw-semibold btn-pill" onclick="openWebQrScanner()">
-                        <i class="bi bi-qr-code-scan me-2 text-warning"></i>Scan Any QR
-                    </button>
-                    <a href="https://github.com/shiva-gedela/qr/releases/download/v1.1.0/QRouteX-v1.1.0.apk" class="btn btn-info btn-lg px-4 py-3 fw-bold text-dark btn-pill shadow-sm">
-                        <i class="bi bi-android2 me-1"></i>App v1.1.0 APK
-                    </a>
-                </div>
-
-                <div class="d-flex justify-content-center justify-content-lg-start gap-4 text-white-50 small flex-wrap">
-                    <span><i class="bi bi-check-circle-fill text-warning me-1"></i>Free Digital Passes</span>
-                    <span><i class="bi bi-compass-fill text-info me-1"></i>Google Maps GPS Ready</span>
-                    <span><i class="bi bi-car-front-fill text-warning me-1"></i>Uber &amp; Rapido Linked</span>
-                    <span><i class="bi bi-shield-check text-success me-1"></i>Verified Local Vendors</span>
-                </div>
-            </div>
-
-            <!-- Right Column: Interactive 3D Digital Invitation Pass Mockup -->
-            <div class="col-lg-5 text-center">
-                <div class="float-slow d-inline-block position-relative">
-                    <div class="qr-preview-frame text-dark text-start" style="max-width: 380px;">
-                        <!-- Mockup Header -->
-                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-                            <span class="badge bg-danger rounded-pill px-2 py-1"><i class="bi bi-broadcast me-1" style="font-size:0.5rem;"></i>LIVE INVITATION</span>
-                            <span class="text-muted small fw-bold"><i class="bi bi-geo-alt-fill text-warning me-1"></i>QRouteX</span>
-                        </div>
-
-                        <!-- Card Cover Mini -->
-                        <div class="rounded-3 p-3 text-white text-center mb-3" style="background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%);">
-                            <div class="fs-4 mb-1">💍</div>
-                            <h5 class="fw-bold mb-0">Priya &amp; Rahul Wedding</h5>
-                            <small class="text-white-75">Hosted by Sharma &amp; Gupta Families</small>
-                            <div class="mt-2">
-                                <span class="badge bg-warning text-dark px-2 py-1 small fw-bold">Royal Palace Banquet</span>
-                            </div>
-                        </div>
-
-                        <!-- Interactive QR in center (verified working URL) -->
-                        <div class="text-center p-2 mb-3 bg-light rounded-3">
-                            <img src="/qr/preview/?target_url=https://qroutex.com&fill_color=%231e1b4b&back_color=%23ffffff" alt="Sample QR" class="img-fluid rounded-2 shadow-sm" style="max-height: 150px;">
-                            <div class="mt-2 small text-muted"><i class="bi bi-camera me-1"></i>Scan with any Smartphone Camera</div>
-                        </div>
-
-                        <!-- Turn-by-Turn GPS & Ride Booking Buttons in Mockup -->
-                        <div class="d-grid gap-2">
-                            <a href="/events/e/test-wedding-event/gps/" target="_blank" class="btn btn-primary btn-sm py-2 fw-bold">
-                                <i class="bi bi-cursor-fill me-2 text-warning"></i>Turn-by-Turn GPS Navigation
-                            </a>
-                            <div class="d-flex justify-content-between align-items-center gap-2">
-                                <a href="https://m.uber.com/" target="_blank" class="btn btn-dark btn-sm flex-grow-1 py-1 text-white">
-                                    <i class="bi bi-car-front-fill me-1"></i>Uber
-                                </a>
-                                <a href="https://rapido.bike/" target="_blank" class="btn btn-warning btn-sm flex-grow-1 py-1 text-dark fw-bold">
-                                    <i class="bi bi-bicycle me-1"></i>Rapido
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!-- ═══ 1. PREMIUM HERO ══════════════════════════════════════════════════════ -->
+<section class="qrx-hero py-5">
+  <div class="qrx-hero-orb" style="top:-80px;left:8%;width:420px;height:420px;background:#6366f1;"></div>
+  <div class="qrx-hero-orb" style="bottom:-100px;right:8%;width:460px;height:460px;background:#7c3aed;"></div>
+  <div class="container position-relative py-lg-4" style="z-index:2;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3 qrx-glass small">
+          <span class="badge bg-info text-dark rounded-pill fw-bold"><i class="bi bi-geo-alt-fill me-1"></i>Hyderabad Launch</span>
+          <span class="text-white-75">Scan. Navigate. Arrive. Connect. Grow.</span>
         </div>
-
-        <!-- ══ PhonePe Quick Action Integrated Bar ═══════════════════════════ -->
-        <div class="row justify-content-center mt-5">
-            <div class="col-lg-12">
-                <div class="card border-0 shadow-lg rounded-4 p-3 p-md-4 text-dark" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(16px); z-index: 10;">
-                    <div class="d-flex align-items-center justify-content-between mb-3 px-2 border-bottom pb-2">
-                        <span class="fw-bold small text-muted text-uppercase tracking-wide"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Actions</span>
-                        <span class="badge bg-primary text-white px-3 py-1 rounded-pill" style="font-size:0.75rem;">All Features Active</span>
-                    </div>
-                    <div class="row g-2 g-md-3 text-center">
-                        <!-- 1. Scan Any QR -->
-                        <div class="col-4 col-md-2">
-                            <div class="p-2 rounded-3 hover-lift" style="cursor: pointer;" onclick="openWebQrScanner()">
-                                <div class="d-inline-flex p-3 rounded-circle shadow-sm mb-2" style="background:#F3E8FF; color:#7C3AED;">
-                                    <i class="bi bi-qr-code-scan fs-4"></i>
-                                </div>
-                                <div class="fw-bold small">Scan QR</div>
-                                <small class="text-muted d-none d-md-block" style="font-size:0.7rem;">Camera / File</small>
-                            </div>
-                        </div>
-                        <!-- 2. Create Event -->
-                        <div class="col-4 col-md-2">
-                            <a href="/events/create/" class="text-decoration-none text-dark d-block p-2 rounded-3 hover-lift">
-                                <div class="d-inline-flex p-3 rounded-circle shadow-sm mb-2" style="background:#E0F2FE; color:#0284C7;">
-                                    <i class="bi bi-calendar-plus-fill fs-4"></i>
-                                </div>
-                                <div class="fw-bold small">Create Event</div>
-                                <small class="text-muted d-none d-md-block" style="font-size:0.7rem;">Smart Digital Pass</small>
-                            </a>
-                        </div>
-                        <!-- 3. Book Table / Service -->
-                        <div class="col-4 col-md-2">
-                            <a href="/business/" class="text-decoration-none text-dark d-block p-2 rounded-3 hover-lift">
-                                <div class="d-inline-flex p-3 rounded-circle shadow-sm mb-2" style="background:#DCFCE7; color:#16A34A;">
-                                    <i class="bi bi-cup-hot-fill fs-4"></i>
-                                </div>
-                                <div class="fw-bold small">Book Table</div>
-                                <small class="text-muted d-none d-md-block" style="font-size:0.7rem;">Restaurants &amp; Spas</small>
-                            </a>
-                        </div>
-                        <!-- 4. Find Vendors -->
-                        <div class="col-4 col-md-2">
-                            <a href="/business/" class="text-decoration-none text-dark d-block p-2 rounded-3 hover-lift">
-                                <div class="d-inline-flex p-3 rounded-circle shadow-sm mb-2" style="background:#FEF3C7; color:#D97706;">
-                                    <i class="bi bi-shop fs-4"></i>
-                                </div>
-                                <div class="fw-bold small">Find Vendors</div>
-                                <small class="text-muted d-none d-md-block" style="font-size:0.7rem;">Decor &amp; Photos</small>
-                            </a>
-                        </div>
-                        <!-- 5. Ride to Venue -->
-                        <div class="col-4 col-md-2">
-                            <a href="#rideSection" class="text-decoration-none text-dark d-block p-2 rounded-3 hover-lift">
-                                <div class="d-inline-flex p-3 rounded-circle shadow-sm mb-2" style="background:#FEE2E2; color:#DC2626;">
-                                    <i class="bi bi-car-front-fill fs-4"></i>
-                                </div>
-                                <div class="fw-bold small">Book Ride</div>
-                                <small class="text-muted d-none d-md-block" style="font-size:0.7rem;">Uber, Rapido, Ola</small>
-                            </a>
-                        </div>
-                        <!-- 6. Moments Feed -->
-                        <div class="col-4 col-md-2">
-                            <a href="#momentsSection" class="text-decoration-none text-dark d-block p-2 rounded-3 hover-lift">
-                                <div class="d-inline-flex p-3 rounded-circle shadow-sm mb-2" style="background:#E0E7FF; color:#4F46E5;">
-                                    <i class="bi bi-camera-reels-fill fs-4"></i>
-                                </div>
-                                <div class="fw-bold small">Moments</div>
-                                <small class="text-muted d-none d-md-block" style="font-size:0.7rem;">Stories &amp; Reels</small>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ Key Metric Counter Bar ═════════════════════════════════════════════ -->
-<section class="py-4 bg-dark text-white border-bottom border-secondary border-opacity-25 pt-5">
-    <div class="container">
-        <div class="row text-center g-3">
-            <div class="col-6 col-md-3">
-                <div class="fs-2 fw-bold text-warning">100%</div>
-                <div class="text-white-75 small">Google Maps GPS Compatible</div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="fs-2 fw-bold text-warning">6+</div>
-                <div class="text-white-75 small">Special Occasion Templates</div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="fs-2 fw-bold text-warning">A4 &amp; PNG</div>
-                <div class="text-white-75 small">High-Res Vector Downloads</div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="fs-2 fw-bold text-warning">Instant</div>
-                <div class="text-white-75 small">Live Guest Media Moderation</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ Live Celebration Memories Wall ═════════════════════════════════════ -->
-<section id="momentsSection" class="py-5 bg-white border-top border-bottom position-relative">
-    <div class="container py-3">
-        <!-- Section Header -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end gap-3 mb-4">
-            <div>
-                <span class="badge px-3 py-2 rounded-pill mb-2" style="background: rgba(79, 70, 229, 0.08); color: #4F46E5; font-weight: 700; border: 1px solid rgba(79, 70, 229, 0.18);">
-                    <i class="bi bi-camera-fill me-1 text-primary"></i> SHARED EVENT ALBUM &amp; GUEST MOMENTS
-                </span>
-                <h2 class="fw-bold text-dark mb-1 display-6">
-                    Live Celebration Memories Wall
-                </h2>
-                <p class="text-muted mb-0 small" style="max-width: 640px;">
-                    Every QRouteX event pass includes an interactive digital memory wall. Guests scan the table QR pass to upload celebration photos, view live reels, and preserve unforgettable moments.
-                </p>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#uploadMomentModal">
-                    <i class="bi bi-cloud-arrow-up-fill me-1"></i> Upload Photo
-                </button>
-                <a href="/events/" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">
-                    Explore Events &rarr;
-                </a>
-            </div>
-        </div>
-
-        <!-- 3 Premium Event Cards Grid -->
-        <div class="row g-4">
-            {% for m in moments %}
-            <div class="col-md-6 col-lg-4">
-                <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100 hover-lift bg-white">
-                    <div class="position-relative" style="height: 240px;">
-                        <img src="{{ m.image }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ m.title }}" loading="lazy">
-                        <span class="badge position-absolute top-0 start-0 m-3 rounded-pill bg-dark bg-opacity-75 px-3 py-2 fw-semibold">{{ m.badge }}</span>
-                        {% if forloop.first %}
-                        <span class="badge position-absolute top-0 end-0 m-3 rounded-pill bg-danger px-2 py-1"><i class="bi bi-broadcast me-1"></i>LIVE</span>
-                        {% endif %}
-                    </div>
-                    <div class="card-body p-4 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fw-bold text-primary small">{{ m.tag }}</span>
-                                <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ m.time }}</small>
-                            </div>
-                            <h5 class="fw-bold text-dark mb-1">{{ m.title }}</h5>
-                            <p class="text-muted small mb-3">{{ m.host }}{% if m.location %} &bull; {{ m.location }}{% endif %}</p>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                            <span class="text-danger fw-bold small"><i class="bi bi-heart-fill me-1"></i>{{ m.likes }} Likes</span>
-                            <div class="d-flex align-items-center gap-2">
-                                <a href="https://wa.me/?text=Check+out+this+celebration+moment+on+QRouteX:+{{ m.title|urlencode }}+{{ m.tag|urlencode }}" 
-                                   target="_blank" 
-                                   class="btn btn-sm btn-outline-success rounded-circle p-1 px-2" 
-                                   title="Share on WhatsApp">
-                                    <i class="bi bi-whatsapp"></i>
-                                </a>
-                                <a href="/events/e/{{ m.event_slug|default:'test-wedding-event' }}/" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
-                                    View Pass
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <!-- 3 Feature Trust Strips -->
-        <div class="row g-3 mt-4">
-            <div class="col-md-4">
-                <div class="p-3 rounded-4 bg-light border-0 d-flex align-items-center gap-3">
-                    <div class="p-3 rounded-circle bg-white text-primary fs-4 shadow-sm flex-shrink-0">
-                        <i class="bi bi-qr-code-scan"></i>
-                    </div>
-                    <div>
-                        <div class="fw-bold text-dark small">Instant Table QR Upload</div>
-                        <small class="text-muted" style="font-size: 0.76rem;">Guests scan the pass &amp; upload without installing an app</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="p-3 rounded-4 bg-light border-0 d-flex align-items-center gap-3">
-                    <div class="p-3 rounded-circle bg-white text-success fs-4 shadow-sm flex-shrink-0">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <div>
-                        <div class="fw-bold text-dark small">Host Privacy &amp; Moderation</div>
-                        <small class="text-muted" style="font-size: 0.76rem;">Organizers can approve, hide, or feature guest photos with 1-click</small>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="p-3 rounded-4 bg-light border-0 d-flex align-items-center gap-3">
-                    <div class="p-3 rounded-circle bg-white text-warning fs-4 shadow-sm flex-shrink-0">
-                        <i class="bi bi-file-earmark-zip-fill"></i>
-                    </div>
-                    <div>
-                        <div class="fw-bold text-dark small">Original High-Res Album Zip</div>
-                        <small class="text-muted" style="font-size: 0.76rem;">Download all full-resolution guest photos in one click</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ Luxury Instagram-Style Story Viewer Modal ════════════════════════════ -->
-<div class="modal fade" id="storyViewerModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered story-modal-dialog">
-        <div class="modal-content story-modal-content" id="storyViewerContent">
-            <!-- Progress Bars Container -->
-            <div class="story-progress-container" id="storyProgressBars">
-                <!-- Injected via JavaScript -->
-            </div>
-
-            <!-- Story Header -->
-            <div class="story-viewer-header">
-                <div class="d-flex align-items-center gap-2">
-                    <img id="storyHeaderAvatar" src="/static/images/app_logo.png" class="rounded-circle border border-white" style="width: 38px; height: 38px; object-fit: cover;" alt="Host">
-                    <div>
-                        <div class="fw-bold text-white small" id="storyHeaderHost">Priya &amp; Rahul Wedding</div>
-                        <div class="text-white-75" style="font-size: 0.72rem;" id="storyHeaderTime">10 mins ago</div>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm btn-dark bg-opacity-50 text-white rounded-circle p-1 border-0" id="storyPauseBtn" onclick="toggleStoryPause()" title="Pause/Resume">
-                        <i class="bi bi-pause-fill fs-5" id="storyPauseIcon"></i>
-                    </button>
-                    <button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-            </div>
-
-            <!-- Tap Navigation Zones -->
-            <div class="story-tap-zone-left" onclick="navigateStory(-1)"></div>
-            <div class="story-tap-zone-right" onclick="navigateStory(1)"></div>
-
-            <!-- Media Image Container -->
-            <img id="storyViewerMedia" src="" class="story-viewer-media" alt="Celebration Story">
-            <div class="story-viewer-gradient"></div>
-
-            <!-- Story Bottom Footer -->
-            <div class="story-viewer-footer">
-                <!-- Audio Chip -->
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 bg-dark bg-opacity-50 text-white border border-light border-opacity-25 small" id="storyAudioChip">
-                    <i class="bi bi-music-note-beamed text-info"></i>
-                    <span id="storyAudioTitle" style="font-size: 0.78rem;">Live Celebration Music</span>
-                </div>
-
-                <!-- Story Caption -->
-                <h5 class="fw-bold text-white mb-1" id="storyCaptionTitle">Grand Sangeet &amp; Dhol Night</h5>
-                <p class="text-white-75 small mb-3" id="storyCaptionText">Electrifying sangeet performance! The squad brought the house down!</p>
-
-                <!-- Actions -->
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                    <button class="btn btn-light rounded-pill btn-sm fw-bold px-3 d-flex align-items-center gap-2" id="storyLikeBtn" onclick="likeActiveStory()">
-                        <i class="bi bi-heart-fill text-danger"></i>
-                        <span id="storyLikeCount">284</span>
-                    </button>
-
-                    <div class="d-flex gap-2">
-                        <a id="storyWhatsAppShare" href="#" target="_blank" class="btn btn-success rounded-pill btn-sm px-3 fw-bold">
-                            <i class="bi bi-whatsapp me-1"></i> Share
-                        </a>
-                        <a id="storyEventLink" href="/events/e/test-wedding-event/" class="btn btn-primary rounded-pill btn-sm px-3 fw-bold">
-                            <i class="bi bi-ticket-perforated me-1"></i> View Pass
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ "Share Your Moment" Modal ═══════════════════════════════════════════ -->
-<div class="modal fade" id="uploadMomentModal" tabindex="-1" aria-labelledby="uploadMomentLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow-lg">
-            <div class="modal-header border-0 pb-0">
-                <div>
-                    <h5 class="modal-title fw-bold text-dark" id="uploadMomentLabel">
-                        <i class="bi bi-camera-fill text-primary me-2"></i>Share Celebration Moment
-                    </h5>
-                    <small class="text-muted">Post a celebration snap or reel directly to the live event wall</small>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4">
-                <form id="shareMomentForm" onsubmit="submitGuestMoment(event)">
-                    <!-- Event Selection -->
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">SELECT EVENT</label>
-                        <select class="form-select rounded-3 shadow-none" required>
-                            <option value="test-wedding-event" selected>Priya &amp; Rahul Wedding (#PriyaWedsRahul)</option>
-                            <option value="aarav-birthday">Aarav 5th Safari Birthday Blast</option>
-                            <option value="engagement-neha">Neha &amp; Vikram Sunset Engagement</option>
-                            <option value="silver-jubilee">Sunil &amp; Anita 25th Silver Jubilee</option>
-                        </select>
-                    </div>
-
-                    <!-- Photo Upload / Dropzone -->
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">PHOTO OR REEL</label>
-                        <div class="border border-2 border-dashed rounded-4 p-4 text-center" style="background: #F8FAFC; border-color: #CBD5E1; cursor: pointer;" onclick="document.getElementById('momentFileInput').click()">
-                            <input type="file" id="momentFileInput" accept="image/*,video/*" class="d-none" onchange="previewMomentUpload(event)">
-                            <div id="momentUploadPlaceholder">
-                                <i class="bi bi-cloud-arrow-up-fill fs-1 text-primary mb-2 d-block"></i>
-                                <div class="fw-bold text-dark small">Tap to upload celebration photo</div>
-                                <small class="text-muted">PNG, JPG, or MP4 up to 25MB</small>
-                            </div>
-                            <img id="momentUploadPreview" src="" class="img-fluid rounded-3 d-none mt-2" style="max-height: 180px; object-fit: cover;" alt="Preview">
-                        </div>
-                    </div>
-
-                    <!-- Caption & Guest Name -->
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-bold small text-muted">YOUR NAME</label>
-                            <input type="text" id="momentGuestName" class="form-control rounded-3" placeholder="e.g., Ananya Verma" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-bold small text-muted">EVENT TAG</label>
-                            <input type="text" id="momentTagInput" class="form-control rounded-3" value="#PriyaWedsRahul">
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label fw-bold small text-muted">CAPTION / WISH</label>
-                        <textarea id="momentCaptionInput" class="form-control rounded-3" rows="2" placeholder="Dancing the night away! Best wedding ever..."></textarea>
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary rounded-pill py-2 fw-bold shadow-sm">
-                            <i class="bi bi-send-fill me-1"></i> Post to Live Wall
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ══ Popular Restaurants & Business Services Section ═════════════════════ -->
-<section class="py-5" style="background: #F8FAFC;">
-    <div class="container py-3">
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-            <div>
-                <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill mb-1 fw-bold">🍽️ DINE &amp; SERVICES</span>
-                <h3 class="fw-bold mb-0 text-dark">Popular Restaurants &amp; Local Businesses</h3>
-                <p class="text-muted small mb-0">Direct online table reservations, verified vendors &amp; WhatsApp inquiries</p>
-            </div>
-            <a href="/business/" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold">Explore Marketplace &rarr;</a>
-        </div>
-
-        <div class="row g-4">
-            {% for biz in popular_businesses %}
-            <div class="col-md-6 col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 hover-lift bg-white">
-                    <!-- Business Header / Cover -->
-                    <div class="position-relative" style="height: 160px; background: linear-gradient(135deg, #1E1B4B, #4338CA);">
-                        {% if biz.cover_image %}
-                        <img src="{{ biz.cover_image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ biz.name }}" loading="lazy">
-                        {% else %}
-                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-white-50">
-                            <i class="bi bi-shop fs-1"></i>
-                        </div>
-                        {% endif %}
-                        <div class="position-absolute top-0 start-0 m-2">
-                            <span class="badge bg-dark bg-opacity-75 rounded-pill px-2 py-1 small">{{ biz.get_category_display }}</span>
-                        </div>
-                        <div class="position-absolute top-0 end-0 m-2">
-                            <span class="badge bg-warning text-dark rounded-pill px-2 py-1 small fw-bold">★ 4.9 Verified</span>
-                        </div>
-                    </div>
-
-                    <!-- Business Body -->
-                    <div class="card-body p-3 p-md-4">
-                        <h5 class="fw-bold mb-1 text-dark text-truncate">{{ biz.name }}</h5>
-                        <p class="text-muted small mb-2 text-truncate">{{ biz.tagline|default:biz.description }}</p>
-                        
-                        <div class="small text-muted mb-3">
-                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ biz.city|default:"Bengaluru" }}, {{ biz.state|default:"KA" }}
-                        </div>
-
-                        <!-- Action Buttons: Direct Booking + WhatsApp -->
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-primary btn-sm flex-grow-1 rounded-pill fw-bold" onclick="openTableBookingModal('{{ biz.name|escapejs }}', '{{ biz.category }}', '{{ biz.phone|default:'+919876543210' }}')">
-                                <i class="bi bi-calendar-check me-1"></i>Book Table
-                            </button>
-                            {% if biz.whatsapp %}
-                            <a href="{{ biz.whatsapp_url }}" target="_blank" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" title="WhatsApp Inquiry">
-                                <i class="bi bi-whatsapp"></i>
-                            </a>
-                            {% endif %}
-                            <a href="{{ biz.get_absolute_url }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3" title="View Profile">
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <div class="col-12 text-center py-4">
-                <p class="text-muted">No businesses listed yet. <a href="/business/create/">Register your business free &rarr;</a></p>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- ══ Featured Upcoming Celebrations Section ══════════════════════════════ -->
-<section class="py-5 bg-white border-top border-bottom">
-    <div class="container py-3">
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-            <div>
-                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill mb-1 fw-bold">✨ UPCOMING CELEBRATIONS</span>
-                <h3 class="fw-bold mb-0 text-dark">Featured Smart Event Invitations</h3>
-                <p class="text-muted small mb-0">Scan or tap to preview digital invitations, check-ins, and GPS driving directions</p>
-            </div>
-            <a href="/events/create/" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold shadow-sm">
-                <i class="bi bi-plus-circle me-1"></i>Create Event Pass
-            </a>
-        </div>
-
-        <div class="row g-4">
-            {% for ev in featured_events %}
-            <div class="col-md-6 col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100 hover-lift">
-                    <div class="position-relative" style="height: 170px; background: linear-gradient(135deg, #312E81, #4F46E5);">
-                        {% if ev.cover_image %}
-                        <img src="{{ ev.cover_image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ ev.title }}" loading="lazy">
-                        {% else %}
-                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-white">
-                            <span class="fs-1">{{ ev.event_type_icon }}</span>
-                        </div>
-                        {% endif %}
-                        <div class="position-absolute top-0 start-0 m-2">
-                            <span class="badge bg-dark bg-opacity-75 rounded-pill px-2 py-1 small">
-                                {{ ev.event_type_icon }} {{ ev.get_event_type_display }}
-                            </span>
-                        </div>
-                        <div class="position-absolute bottom-0 start-0 end-0 p-2 bg-gradient text-white" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
-                            <small class="fw-bold d-block text-truncate">{{ ev.title }}</small>
-                            <span style="font-size: 0.72rem; opacity: 0.85;"><i class="bi bi-calendar3 me-1"></i>{{ ev.event_date|date:"d M Y" }}</span>
-                        </div>
-                    </div>
-                    <div class="card-body p-3">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-muted text-truncate"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ ev.venue_name|default:"Venue Location" }}</span>
-                            <span class="badge bg-primary bg-opacity-10 text-primary small">RSVP Ready</span>
-                        </div>
-                        <div class="d-flex gap-2 mt-3">
-                            <a href="/events/e/{{ ev.slug }}/" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill flex-grow-1 fw-bold">
-                                View Invitation
-                            </a>
-                            <a href="/events/e/{{ ev.slug }}/gps/" target="_blank" class="btn btn-outline-danger btn-sm rounded-pill px-3" title="GPS Route">
-                                <i class="bi bi-compass"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- ══ Ride & Turn-by-Turn GPS Navigation Showcase ═════════════════════════ -->
-<section id="rideSection" class="py-5 text-white position-relative" style="background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 60%, #312E81 100%);">
-    <div class="container py-3">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-6">
-                <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2 fw-bold">🚗 RIDE TO VENUE</span>
-                <h2 class="display-6 fw-bold mb-3">Instant Ride Booking &amp; Live Route Comparison</h2>
-                <p class="lead text-white-75 fs-6 mb-4">
-                    Guests don't need to struggle with directions or finding taxis. Every QRouteX event automatically links to <strong>Uber</strong>, <strong>Rapido</strong>, and <strong>Ola</strong>, plus direct turn-by-turn Google Maps driving navigation!
-                </p>
-
-                <div class="d-flex flex-column gap-3 mb-4">
-                    <div class="ride-provider-card text-dark">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="badge badge-uber p-2 rounded-3 fs-6">Uber</span>
-                            <div>
-                                <strong class="d-block">Uber Go &amp; Premier</strong>
-                                <small class="text-muted">Direct dropoff at venue entrance</small>
-                            </div>
-                        </div>
-                        <a href="https://m.uber.com/" target="_blank" class="btn btn-dark btn-sm rounded-pill px-3 fw-bold text-white">Book Uber</a>
-                    </div>
-
-                    <div class="ride-provider-card text-dark">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="badge badge-rapido p-2 rounded-3 fs-6">Rapido</span>
-                            <div>
-                                <strong class="d-block">Rapido Bike &amp; Auto</strong>
-                                <small class="text-muted">Fast &amp; cost-effective city travel</small>
-                            </div>
-                        </div>
-                        <a href="https://rapido.bike/" target="_blank" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold text-dark">Book Rapido</a>
-                    </div>
-
-                    <div class="ride-provider-card text-dark">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="badge badge-ola p-2 rounded-3 fs-6">Ola</span>
-                            <div>
-                                <strong class="d-block">Ola Cab &amp; Prime</strong>
-                                <small class="text-muted">Comfortable group and family rides</small>
-                            </div>
-                        </div>
-                        <a href="https://book.olacabs.com/" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 fw-bold text-white">Book Ola</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6 text-center">
-                <div class="card border-0 rounded-4 p-4 text-dark shadow-lg" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px);">
-                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-                        <span class="fw-bold small text-muted"><i class="bi bi-compass-fill text-danger me-1"></i>Live Route Simulation</span>
-                        <span class="badge bg-success bg-opacity-10 text-success fw-bold">GPS Connected</span>
-                    </div>
-                    <div class="p-3 bg-light rounded-3 text-start mb-3">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="small text-muted"><i class="bi bi-circle-fill text-primary me-1" style="font-size:0.5rem;"></i>Your Location</span>
-                            <span class="badge bg-light text-dark border">Current GPS</span>
-                        </div>
-                        <div class="d-flex align-items-center justify-content-between">
-                            <span class="small text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Destination Venue</span>
-                            <strong class="small text-dark">Grand Celebration Hall</strong>
-                        </div>
-                    </div>
-                    <div class="d-flex justify-content-around py-3 border rounded-3 bg-white mb-3">
-                        <div>
-                            <div class="fs-4 fw-bold text-primary">6.4 km</div>
-                            <small class="text-muted">Distance</small>
-                        </div>
-                        <div class="border-start"></div>
-                        <div>
-                            <div class="fs-4 fw-bold text-success">18 mins</div>
-                            <small class="text-muted">Travel Time</small>
-                        </div>
-                        <div class="border-start"></div>
-                        <div>
-                            <div class="fs-4 fw-bold text-warning">₹149 - ₹185</div>
-                            <small class="text-muted">Est. Fare</small>
-                        </div>
-                    </div>
-                    <a href="https://maps.google.com" target="_blank" class="btn btn-primary fw-bold py-2 rounded-pill shadow-sm">
-                        <i class="bi bi-cursor-fill me-2 text-warning"></i>Start Turn-by-Turn Navigation
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ 6 Core Occasion Quick Creator Grid ══════════════════════════════════ -->
-<section class="py-5 bg-white">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2 fw-bold">🎉 FOR EVERY OCCASION</span>
-            <h2 class="display-5 fw-bold brand-font">Tailored for Your Special Celebrations</h2>
-            <p class="text-muted lead mx-auto" style="max-width: 650px;">
-                Choose your celebration to generate a personalized digital invitation, GPS navigation link, and interactive photo gallery.
-            </p>
-        </div>
-
-        <div class="row g-3 justify-content-center">
-            {% for et in event_types %}
-            <div class="col-6 col-md-4 col-lg-2">
-                <a href="/events/create/?type={{ et.code }}" class="text-decoration-none">
-                    <div class="occasion-card h-100 p-3 shadow-sm">
-                        <div class="occasion-emoji mb-2">{{ et.icon }}</div>
-                        <h6 class="fw-bold text-dark mb-1">{{ et.name }}</h6>
-                        <small class="text-muted d-block mb-2" style="font-size:0.7rem;">{{ et.desc }}</small>
-                        <span class="text-primary small fw-bold">Create Pass &rarr;</span>
-                    </div>
-                </a>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- ══ How It Works in 3 Simple Steps ═════════════════════════════════════ -->
-<section class="py-5" style="background: #F8FAFC;">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill mb-2 fw-bold">🚀 EASY &amp; FAST</span>
-            <h2 class="display-5 fw-bold brand-font">How QRouteX Works in 3 Steps</h2>
-            <p class="text-muted lead mx-auto" style="max-width: 650px;">
-                Everything you need to give your guests an effortless and unforgettable celebration experience.
-            </p>
-        </div>
-
-        <div class="row g-4 text-center">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 72px; height: 72px;">
-                        <span class="fs-2 fw-bold">1</span>
-                    </div>
-                    <h5 class="fw-bold mb-2">Create Your Smart Pass</h5>
-                    <p class="text-muted small mb-0">
-                        Enter your event details, set the Google Maps venue location, customize theme colors, and attach your personal monogram or photo.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-3 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 72px; height: 72px;">
-                        <span class="fs-2 fw-bold text-dark">2</span>
-                    </div>
-                    <h5 class="fw-bold mb-2">Share via WhatsApp or Print</h5>
-                    <p class="text-muted small mb-0">
-                        Send the digital pass via WhatsApp with 1 tap, or download high-res vector A4 standee cards to place at entrance arches and tables.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 72px; height: 72px;">
-                        <span class="fs-2 fw-bold">3</span>
-                    </div>
-                    <h5 class="fw-bold mb-2">Guests Navigate &amp; Celebrate</h5>
-                    <p class="text-muted small mb-0">
-                        Guests scan with any smartphone camera to launch turn-by-turn Google Maps navigation, compare Uber/Rapido rides, and upload live celebration photos!
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ Host Testimonials & Reviews ═════════════════════════════════════════ -->
-<section class="py-5 bg-white border-top border-bottom">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2 fw-bold">❤️ TRUSTED BY 10,000+ HOSTS</span>
-            <h2 class="display-5 fw-bold brand-font">Loved by Event Organizers &amp; Guests</h2>
-            <p class="text-muted lead mx-auto" style="max-width: 600px;">
-                See how QRouteX made navigation and celebrations effortless for real hosts across India.
-            </p>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="text-warning mb-2 fs-5">★★★★★</div>
-                    <p class="text-dark small mb-3 fst-italic">
-                        "None of our 600 wedding guests got lost! The turn-by-turn Google Maps redirection in the QR code took everyone straight to the banquet entrance without a single phone call."
-                    </p>
-                    <div class="d-flex align-items-center gap-3 mt-auto">
-                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">RS</div>
-                        <div>
-                            <strong class="d-block small text-dark">Rahul &amp; Sneha</strong>
-                            <small class="text-muted">Wedding in Bengaluru</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="text-warning mb-2 fs-5">★★★★★</div>
-                    <p class="text-dark small mb-3 fst-italic">
-                        "The guest photo wall was the absolute highlight of my son's 5th birthday! Guests uploaded live photos during the party, and we downloaded the complete high-res album in one ZIP file."
-                    </p>
-                    <div class="d-flex align-items-center gap-3 mt-auto">
-                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">AP</div>
-                        <div>
-                            <strong class="d-block small text-dark">Ananya Patel</strong>
-                            <small class="text-muted">Birthday in Mumbai</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-light">
-                    <div class="text-warning mb-2 fs-5">★★★★★</div>
-                    <p class="text-dark small mb-3 fst-italic">
-                        "As a banquet hall owner, listing our venue and taking direct table bookings through QRouteX doubled our inquiries. The WhatsApp integration is super smooth and fast."
-                    </p>
-                    <div class="d-flex align-items-center gap-3 mt-auto">
-                        <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">VK</div>
-                        <div>
-                            <strong class="d-block small text-dark">Vikram Kumar</strong>
-                            <small class="text-muted">Banquet Manager in Hyderabad</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ FAQ Section ═════════════════════════════════════════════════════════ -->
-<section class="py-5" style="background: #F8FAFC;">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill mb-2 fw-bold">❓ FREQUENTLY ASKED QUESTIONS</span>
-            <h2 class="display-5 fw-bold brand-font">Got Questions? We've Got Answers</h2>
-            <p class="text-muted lead mx-auto" style="max-width: 600px;">
-                Everything you need to know about creating smart event QR passes and managing bookings.
-            </p>
-        </div>
-
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="accordion shadow-sm rounded-4 overflow-hidden border-0" id="homeFaqAccordion">
-                    <div class="accordion-item border-0 border-bottom">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button fw-bold text-dark collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
-                                Is QRouteX free to use?
-                            </button>
-                        </h2>
-                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
-                            <div class="accordion-body text-muted small">
-                                Yes! QRouteX provides a Free Forever tier that allows anyone to create digital event invitation passes, enable turn-by-turn Google Maps navigation, and generate standard QR codes at zero cost.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-item border-0 border-bottom">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button fw-bold text-dark collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
-                                How does the turn-by-turn GPS navigation work for guests?
-                            </button>
-                        </h2>
-                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
-                            <div class="accordion-body text-muted small">
-                                When guests scan your QR code or tap your digital invitation link, QRouteX detects their current location and opens Google Maps in driving navigation mode directly to your venue entrance.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-item border-0 border-bottom">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button fw-bold text-dark collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
-                                Can guests upload photos to the live celebration wall?
-                            </button>
-                        </h2>
-                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
-                            <div class="accordion-body text-muted small">
-                                Absolutely! Guests can upload photos and videos directly from their smartphone browsers without installing an app. As the host, you have full moderation control to approve uploads before they appear publicly.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-item border-0">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button fw-bold text-dark collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
-                                How does ride booking with Uber, Rapido, and Ola work?
-                            </button>
-                        </h2>
-                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
-                            <div class="accordion-body text-muted small">
-                                Every event pass contains deep-linked shortcuts for Uber, Rapido, and Ola that pre-populate the exact destination venue address, allowing guests to compare estimated travel times and book a cab in one tap.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ High-Converting Bottom CTA ══════════════════════════════════════════ -->
-<section class="py-5 text-white text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4F46E5 100%);">
-    <div class="container py-5 position-relative" style="z-index: 2;">
-        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-3 fw-bold">✨ GET STARTED TODAY</span>
-        <h2 class="display-4 fw-bold mb-3 brand-font">Make Your Next Celebration Unforgettable</h2>
-        <p class="lead mb-4 text-white-75 mx-auto" style="max-width: 650px;">
-            Join thousands of hosts and local businesses using QRouteX to guide guests effortlessly with smart digital passes and turn-by-turn GPS directions.
+        <h1 class="display-4 fw-bold text-white mb-3" style="line-height:1.12;">
+          Connect <span style="color:#67e8f9;">Creators</span>, Grow <span style="color:#fde047;">Brands</span> &amp; Power Smart <span style="color:#c4b5fd;">Events</span>
+        </h1>
+        <p class="lead text-white-75 mb-4" style="max-width:600px;">
+          Discover local influencers, launch milestone-tracked campaigns, manage digital business cards, and share GPS-enabled QR invitations — all from one unified platform.
         </p>
-        <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="/events/create/" class="btn btn-warning btn-lg px-5 py-3 fw-bold shadow-lg btn-pill">
-                <i class="bi bi-calendar-plus-fill me-2"></i>Create Free Event Pass
-            </a>
-            <a href="/pricing/" class="btn btn-outline-light btn-lg px-5 py-3 fw-semibold btn-pill">
-                <i class="bi bi-tag me-2"></i>Explore Pro Plans
-            </a>
+
+        <!-- Creator Discovery Search -->
+        <form method="get" action="/marketplace/creators/" class="bg-white rounded-4 p-2 shadow-lg d-flex flex-column flex-sm-row gap-2 mb-4" style="max-width:620px;">
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Search creators (food, tech, fashion, Hyderabad)...">
+          </div>
+          <button type="submit" class="btn qrx-btn-brand px-4 py-2 flex-shrink-0">Explore Creators</button>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/marketplace/for-influencers/" class="btn btn-light rounded-pill px-4 fw-semibold">I'm a Creator</a>
+          <a href="/marketplace/for-businesses/" class="btn btn-outline-light rounded-pill px-4 fw-semibold">I'm a Business</a>
+          <a href="/events/create/" class="btn btn-outline-warning rounded-pill px-4 fw-semibold"><i class="bi bi-qr-code me-1"></i>Create Event QR</a>
+          <a href="https://github.com/shiva-gedela/qr/releases/latest/download/QRouteX-latest.apk" class="btn btn-info rounded-pill px-4 fw-semibold text-dark">
+            <i class="bi bi-android2 me-1"></i>Download App
+          </a>
         </div>
+      </div>
+
+      <!-- Right Live Platform Card -->
+      <div class="col-lg-5">
+        <div class="bg-white text-dark rounded-4 shadow-lg p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <span class="fw-bold"><i class="bi bi-broadcast text-success me-1"></i>Live on QRouteX</span>
+            <span class="badge bg-primary-subtle text-primary rounded-pill">Hyderabad, TS</span>
+          </div>
+          <div class="row g-3 text-center mb-3">
+            <div class="col-6"><div class="p-3 bg-light rounded-3"><div class="h3 fw-bold text-primary mb-0">{{ stats.creators }}</div><small class="text-muted">Active Creators</small></div></div>
+            <div class="col-6"><div class="p-3 bg-light rounded-3"><div class="h3 fw-bold text-success mb-0">{{ stats.businesses }}</div><small class="text-muted">Businesses</small></div></div>
+            <div class="col-6"><div class="p-3 bg-light rounded-3"><div class="h3 fw-bold text-info mb-0">{{ stats.campaigns }}</div><small class="text-muted">Open Campaigns</small></div></div>
+            <div class="col-6"><div class="p-3 bg-light rounded-3"><div class="h3 fw-bold text-warning mb-0">{{ stats.events }}</div><small class="text-muted">Published Events</small></div></div>
+          </div>
+          <div class="text-center bg-light rounded-3 p-3">
+            <img src="/qr/preview/?target_url=https://qroutex.com/marketplace/creators/&amp;fill_color=%231e1b4b&amp;back_color=%23ffffff" alt="QRouteX Marketplace QR" style="height:120px;" class="rounded-2 shadow-sm">
+            <div class="small text-muted mt-2">Scan to explore creators on mobile</div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- ══ MODAL: BOOK TABLE OR RESERVE SERVICE ═════════════════════════════════ -->
-<div class="modal fade" id="tableBookingModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow-lg">
-            <div class="modal-header border-bottom py-3">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-circle bg-success bg-opacity-10 text-success p-2">
-                        <i class="bi bi-calendar-check-fill fs-5"></i>
-                    </div>
-                    <div>
-                        <h6 class="modal-title fw-bold text-dark mb-0">Book Table / Reserve Service</h6>
-                        <small id="bookingBizTitle" class="text-muted">Business Name</small>
-                    </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-3 p-md-4">
-                <form id="instantBookingForm" onsubmit="handleTableBookingSubmit(event)">
-                    <!-- Date Picker -->
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">Select Date</label>
-                        <input type="date" id="bookingDateInput" class="form-control" required>
-                    </div>
-
-                    <!-- Time Slot Chips -->
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">Select Time Slot</label>
-                        <div class="d-flex flex-wrap gap-2" id="timeSlotPills">
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill time-slot-btn active" onclick="selectTimeSlot(this, '12:30 PM')">12:30 PM</button>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill time-slot-btn" onclick="selectTimeSlot(this, '01:30 PM')">01:30 PM</button>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill time-slot-btn" onclick="selectTimeSlot(this, '07:00 PM')">07:00 PM</button>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill time-slot-btn" onclick="selectTimeSlot(this, '08:30 PM')">08:30 PM</button>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill time-slot-btn" onclick="selectTimeSlot(this, '09:30 PM')">09:30 PM</button>
-                        </div>
-                    </div>
-
-                    <!-- Number of Guests -->
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">Number of Guests / Party Size</label>
-                        <div class="input-group">
-                            <button type="button" class="btn btn-outline-secondary" onclick="stepGuestCount(-1)">-</button>
-                            <input type="number" id="guestCountInput" class="form-control text-center fw-bold" value="2" min="1" max="50">
-                            <button type="button" class="btn btn-outline-secondary" onclick="stepGuestCount(1)">+</button>
-                        </div>
-                    </div>
-
-                    <!-- Customer Name & Phone -->
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-dark">Your Name</label>
-                            <input type="text" id="bookingCustomerName" class="form-control" placeholder="John Doe" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label small fw-bold text-dark">Phone / WhatsApp</label>
-                            <input type="tel" id="bookingCustomerPhone" class="form-control" placeholder="+91..." required>
-                        </div>
-                    </div>
-
-                    <!-- Special Requests -->
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">Special Requests / Seating Preference</label>
-                        <textarea id="bookingNotes" class="form-control" rows="2" placeholder="e.g. Window booth, birthday candle cake, vegetarian menu..."></textarea>
-                    </div>
-
-                    <div class="d-grid mt-4">
-                        <button type="submit" class="btn btn-success btn-lg fw-bold rounded-pill shadow-sm">
-                            <i class="bi bi-check-circle-fill me-2"></i>Confirm Instant Booking
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+<!-- ═══ 2. CONTENT CATEGORIES ════════════════════════════════════════════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div>
+        <span class="qrx-section-label">Creator Niches</span>
+        <h2 class="h3 fw-bold mb-0">Explore by Category</h2>
+      </div>
+      <a href="/marketplace/creators/" class="small fw-semibold text-decoration-none">View all creators →</a>
     </div>
-</div>
+    <div class="d-flex flex-wrap gap-2">
+      {% for cat in creator_categories %}
+        <a href="/marketplace/creators/?category={{ cat.slug }}" class="btn btn-white border rounded-pill px-3 py-2 shadow-sm text-dark small fw-semibold">
+          <i class="bi {{ cat.icon }} text-primary me-1"></i>{{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
-<!-- ══ SCRIPT: TABLE BOOKING & MOMENT STORY VIEWER ═════════════════════════ -->
-<script>
-    let activeBookingBiz = '';
-    let activeBookingPhone = '';
-    let selectedSlot = '12:30 PM';
-
-    function openTableBookingModal(bizName, category, bizPhone) {
-        activeBookingBiz = bizName;
-        activeBookingPhone = bizPhone;
-        document.getElementById('bookingBizTitle').textContent = bizName;
-
-        // Set default date to today
-        const today = new Date().toISOString().split('T')[0];
-        const dateInput = document.getElementById('bookingDateInput');
-        if (dateInput) {
-            dateInput.value = today;
-            dateInput.min = today;
-        }
-
-        const modal = new bootstrap.Modal(document.getElementById('tableBookingModal'));
-        modal.show();
-    }
-
-    function selectTimeSlot(btn, slot) {
-        document.querySelectorAll('.time-slot-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedSlot = slot;
-    }
-
-    function stepGuestCount(delta) {
-        const input = document.getElementById('guestCountInput');
-        let val = parseInt(input.value) || 2;
-        val = Math.max(1, Math.min(50, val + delta));
-        input.value = val;
-    }
-
-    function handleTableBookingSubmit(e) {
-        e.preventDefault();
-        const date = document.getElementById('bookingDateInput').value;
-        const guests = document.getElementById('guestCountInput').value;
-        const name = document.getElementById('bookingCustomerName').value;
-        const phone = document.getElementById('bookingCustomerPhone').value;
-        const notes = document.getElementById('bookingNotes').value;
-
-        const bookingText = `Hello ${activeBookingBiz}! I would like to book a table/service via QRouteX:%0A- Name: ${encodeURIComponent(name)}%0A- Phone: ${encodeURIComponent(phone)}%0A- Date: ${date}%0A- Time Slot: ${selectedSlot}%0A- Guests: ${guests}%0A- Notes: ${encodeURIComponent(notes || 'None')}`;
-
-        // Clean phone digits for wa.me
-        let cleanDigits = (activeBookingPhone || '919876543210').replace(/\D/g, '');
-        if (!cleanDigits.startsWith('91') && cleanDigits.length === 10) cleanDigits = '91' + cleanDigits;
-
-        const waUrl = `https://wa.me/${cleanDigits}?text=${bookingText}`;
-
-        // Hide modal and open WhatsApp
-        bootstrap.Modal.getInstance(document.getElementById('tableBookingModal')).hide();
-        window.open(waUrl, '_blank');
-    }
-
-    /* ══ STORIES & CELEBRATION MOMENTS ENGINE ═════════════════════════════════ */
-    // Moments dataset populated from Django
-    const storyMoments = [
-        {
-            title: "QRouteX Live Celebrations",
-            host: "QRouteX Official",
-            time: "Live Now",
-            image: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80",
-            audio: "🎵 Official Celebration Anthem",
-            caption: "Welcome to India's smartest celebration passes & live guest event moments wall!",
-            likes: 1250,
-            eventUrl: "/events/",
-            tag: "#QRouteXLive"
-        },
-        {% for m in moments %}
-        {
-            title: "{{ m.title|escapejs }}",
-            host: "{{ m.host|escapejs }}",
-            time: "{{ m.time|escapejs }}",
-            image: "{{ m.image|escapejs }}",
-            audio: "{{ m.audio|default:'🎵 Live Celebration Beats'|escapejs }}",
-            caption: "{{ m.caption|default:'Celebrating together with loved ones!'|escapejs }}",
-            likes: {{ m.likes|default:100 }},
-            eventUrl: "/events/e/{{ m.event_slug|default:'test-wedding-event' }}/",
-            tag: "{{ m.tag|default:'#Celebration'|escapejs }}"
-        }{% if not forloop.last %},{% endif %}
-        {% endfor %}
-    ];
-
-    let currentStoryIdx = 0;
-    let storyTimer = null;
-    let storyProgressInterval = null;
-    let storyProgress = 0;
-    let isStoryPaused = false;
-    const STORY_DURATION = 5000; // 5 seconds per story
-
-    // Smooth horizontal scroll for stories carousel
-    function scrollStories(offset) {
-        const container = document.getElementById('storiesScrollContainer');
-        if (container) {
-            container.scrollBy({ left: offset, behavior: 'smooth' });
-        }
-    }
-
-    // Filter moments by category
-    function filterMoments(category, btn) {
-        document.querySelectorAll('.moment-filter-tab').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-
-        const items = document.querySelectorAll('.moment-card-item');
-        items.forEach(item => {
-            const itemCat = item.getAttribute('data-category');
-            if (category === 'all' || itemCat === category) {
-                item.style.display = '';
-            } else {
-                item.style.display = 'none';
-            }
-        });
-    }
-
-    // Toggle card like
-    function toggleCardLike(btn, count) {
-        const icon = btn.querySelector('i');
-        const countSpan = btn.querySelector('.like-count');
-        const isLiked = icon.classList.contains('bi-heart-fill');
-
-        if (!isLiked) {
-            icon.classList.remove('bi-heart');
-            icon.classList.add('bi-heart-fill');
-            btn.classList.add('text-danger');
-            countSpan.textContent = count + 1;
-        } else {
-            icon.classList.remove('bi-heart-fill');
-            icon.classList.add('bi-heart');
-            countSpan.textContent = count;
-        }
-    }
-
-    // Open Story Viewer
-    function openStoryViewer(index) {
-        currentStoryIdx = Math.max(0, Math.min(index + 1, storyMoments.length - 1)); // offset by 1 for official story or 0
-        if (index === 0 && storyMoments.length > 0) currentStoryIdx = 0;
-        
-        renderStoryProgressBars();
-        loadStory(currentStoryIdx);
-
-        const modalEl = document.getElementById('storyViewerModal');
-        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-
-        startStoryTimer();
-    }
-
-    function renderStoryProgressBars() {
-        const container = document.getElementById('storyProgressBars');
-        if (!container) return;
-        container.innerHTML = '';
-        storyMoments.forEach((_, idx) => {
-            const bar = document.createElement('div');
-            bar.className = 'story-progress-bar';
-            const fill = document.createElement('div');
-            fill.className = 'story-progress-fill';
-            fill.id = `storyProgressFill_${idx}`;
-            bar.appendChild(fill);
-            container.appendChild(bar);
-        });
-    }
-
-    function loadStory(idx) {
-        if (idx < 0 || idx >= storyMoments.length) return;
-        const story = storyMoments[idx];
-
-        document.getElementById('storyViewerMedia').src = story.image;
-        document.getElementById('storyHeaderHost').textContent = story.host;
-        document.getElementById('storyHeaderTime').textContent = story.time;
-        document.getElementById('storyCaptionTitle').textContent = story.title;
-        document.getElementById('storyCaptionText').textContent = story.caption;
-        document.getElementById('storyAudioTitle').textContent = story.audio;
-        document.getElementById('storyLikeCount').textContent = story.likes;
-        document.getElementById('storyEventLink').href = story.eventUrl;
-
-        const shareUrl = `https://wa.me/?text=Check+out+this+celebration+moment+on+QRouteX:+${encodeURIComponent(story.title)}+${encodeURIComponent(story.tag)}`;
-        document.getElementById('storyWhatsAppShare').href = shareUrl;
-
-        // Update progress bar states
-        storyMoments.forEach((_, i) => {
-            const fill = document.getElementById(`storyProgressFill_${i}`);
-            if (!fill) return;
-            if (i < idx) {
-                fill.style.width = '100%';
-            } else if (i > idx) {
-                fill.style.width = '0%';
-            } else {
-                fill.style.width = '0%';
-            }
-        });
-    }
-
-    function startStoryTimer() {
-        clearInterval(storyProgressInterval);
-        storyProgress = 0;
-        isStoryPaused = false;
-        updatePauseIcon();
-
-        const activeFill = document.getElementById(`storyProgressFill_${currentStoryIdx}`);
-        const intervalMs = 50;
-        const step = (intervalMs / STORY_DURATION) * 100;
-
-        storyProgressInterval = setInterval(() => {
-            if (!isStoryPaused) {
-                storyProgress += step;
-                if (activeFill) activeFill.style.width = `${Math.min(storyProgress, 100)}%`;
-
-                if (storyProgress >= 100) {
-                    navigateStory(1);
-                }
-            }
-        }, intervalMs);
-    }
-
-    function navigateStory(delta) {
-        clearInterval(storyProgressInterval);
-        const nextIdx = currentStoryIdx + delta;
-
-        if (nextIdx >= 0 && nextIdx < storyMoments.length) {
-            currentStoryIdx = nextIdx;
-            loadStory(currentStoryIdx);
-            startStoryTimer();
-        } else {
-            // Close modal when reaching the end
-            const modalEl = document.getElementById('storyViewerModal');
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) modal.hide();
-        }
-    }
-
-    function toggleStoryPause() {
-        isStoryPaused = !isStoryPaused;
-        updatePauseIcon();
-    }
-
-    function updatePauseIcon() {
-        const icon = document.getElementById('storyPauseIcon');
-        if (icon) {
-            icon.className = isStoryPaused ? 'bi bi-play-fill fs-5' : 'bi bi-pause-fill fs-5';
-        }
-    }
-
-    function likeActiveStory() {
-        const likeCountEl = document.getElementById('storyLikeCount');
-        const cur = parseInt(likeCountEl.textContent) || 0;
-        likeCountEl.textContent = cur + 1;
-        document.getElementById('storyLikeBtn').classList.add('btn-danger');
-        document.getElementById('storyLikeBtn').classList.remove('btn-light');
-    }
-
-    // Clear timer when modal is closed
-    const storyModalEl = document.getElementById('storyViewerModal');
-    if (storyModalEl) {
-        storyModalEl.addEventListener('hidden.bs.modal', () => {
-            clearInterval(storyProgressInterval);
-        });
-    }
-
-    // Guest moment upload preview
-    function previewMomentUpload(e) {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const preview = document.getElementById('momentUploadPreview');
-                const placeholder = document.getElementById('momentUploadPlaceholder');
-                preview.src = event.target.result;
-                preview.classList.remove('d-none');
-                placeholder.classList.add('d-none');
-            };
-            reader.readAsDataURL(file);
-        }
-    }
-
-    // Submit guest moment to celebration wall
-    function submitGuestMoment(e) {
-        e.preventDefault();
-        const guestName = document.getElementById('momentGuestName').value;
-        const tag = document.getElementById('momentTagInput').value || '#Celebration';
-        const caption = document.getElementById('momentCaptionInput').value || 'Unforgettable celebration moments!';
-        const previewSrc = document.getElementById('momentUploadPreview').src || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80';
-
-        // Add to story dataset
-        storyMoments.push({
-            title: `${guestName}'s Celebration Memory`,
-            host: guestName,
-            time: "Just now",
-            image: previewSrc,
-            audio: "🎵 Celebration Special",
-            caption: caption,
-            likes: 1,
-            eventUrl: "/events/",
-            tag: tag
-        });
-
-        // Close modal
-        bootstrap.Modal.getInstance(document.getElementById('uploadMomentModal')).hide();
-
-        // Show toast
-        const toastEl = document.createElement('div');
-        toastEl.className = 'toast align-items-center text-white bg-success border-0 position-fixed top-0 start-50 translate-middle-x mt-4 shadow-lg';
-        toastEl.style.zIndex = '9999';
-        toastEl.setAttribute('role', 'alert');
-        toastEl.innerHTML = `
-            <div class="d-flex p-2 align-items-center">
-                <i class="bi bi-check-circle-fill fs-4 me-2"></i>
-                <div class="toast-body">
-                    <strong>Moment Published!</strong> Your photo is now live on the event wall.
+<!-- ═══ 3. FEATURED CREATORS (REAL DB DATA) ══════════════════════════════════ -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div>
+        <span class="qrx-section-label">Marketplace</span>
+        <h2 class="h3 fw-bold mb-0">Featured Creators</h2>
+      </div>
+      <a href="/marketplace/hyderabad/" class="btn btn-outline-primary btn-sm rounded-pill px-3">Hyderabad Hub →</a>
+    </div>
+    <div class="row g-4">
+      {% for c in featured_creators %}
+        <div class="col-md-6 col-lg-4">
+          <div class="qrx-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <img src="{{ c.profile_image_url }}" alt="{{ c.display_name }}" class="rounded-circle border" style="width:56px;height:56px;object-fit:cover;">
+              <div>
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                  <strong class="h6 mb-0">{{ c.display_name }}</strong>
+                  {% if c.is_verified %}<i class="bi bi-patch-check-fill text-success" title="Admin Verified"></i>{% endif %}
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ c.city }}</small>
+              </div>
             </div>
-        `;
-        document.body.appendChild(toastEl);
-        const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
-        toast.show();
-    }
-</script>
+            <p class="small text-muted mb-3">{{ c.tagline|default:c.bio|truncatewords:16 }}</p>
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+              <strong class="text-success">{% if c.starting_price %}From ₹{{ c.starting_price|floatformat:0 }}{% else %}Custom Rates{% endif %}</strong>
+              <a href="/creators/{{ c.slug }}/" class="btn btn-primary btn-sm rounded-pill px-3">View Profile</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><div class="qrx-empty-state">Be one of Hyderabad's founding 50 creators! <a href="/creators/onboarding/">Create your profile →</a></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
+<!-- ═══ 4. HOW IT WORKS ══════════════════════════════════════════════════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="qrx-section-label">Simple Workflow</span>
+      <h2 class="h3 fw-bold">How QRouteX Works</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="qrx-card p-4 h-100"><span class="qrx-badge-soft mb-3">01 · Connect</span><h3 class="h5 fw-bold">Build Your Profile</h3><p class="small text-muted mb-0">Creators publish public social links and rate cards. Businesses add profiles, GST details, and QR business cards.</p></div></div>
+      <div class="col-md-4"><div class="qrx-card p-4 h-100"><span class="qrx-badge-soft mb-3">02 · Collaborate</span><h3 class="h5 fw-bold">Launch &amp; Negotiate</h3><p class="small text-muted mb-0">Discover influencers by city, niche, platform, and budget. Send campaign invitations and agree on deliverables.</p></div></div>
+      <div class="col-md-4"><div class="qrx-card p-4 h-100"><span class="qrx-badge-soft mb-3">03 · Grow</span><h3 class="h5 fw-bold">Deliver, Pay &amp; Review</h3><p class="small text-muted mb-0">Approve content proof, process milestone payments with a 10% platform commission, and collect genuine reviews.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 5. CAMPAIGNS & EVENTS SPLIT SHOWCASE ═════════════════════════════════ -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="qrx-card p-4 h-100">
+          <span class="qrx-section-label">Brand Deals</span>
+          <h2 class="h4 fw-bold mb-2">Campaign Marketplace</h2>
+          <p class="small text-muted mb-3">Businesses launch targeted campaigns across Instagram, YouTube, Facebook, and X with ASCI disclosure tracking.</p>
+          {% for cmp in open_campaigns %}
+            <div class="border rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center">
+              <div><strong class="d-block small">{{ cmp.title }}</strong><small class="text-muted">{{ cmp.business.name }} · {{ cmp.target_location }}</small></div>
+              <span class="badge bg-success-subtle text-success">₹{{ cmp.budget|floatformat:0 }}</span>
+            </div>
+          {% empty %}
+            <div class="qrx-empty-state py-4 mb-3">No open campaigns yet. <a href="/campaigns/create/">Launch the first campaign →</a></div>
+          {% endfor %}
+          <a href="/campaigns/" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Browse All Campaigns →</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="qrx-card p-4 h-100">
+          <span class="qrx-section-label">Smart QR &amp; Navigation</span>
+          <h2 class="h4 fw-bold mb-2">Events, Passes &amp; Business Cards</h2>
+          <p class="small text-muted mb-3">All original QRouteX tools remain active: digital wedding &amp; birthday QR passes, Google Maps GPS routes, check-in scanners, and vCard business cards.</p>
+          <div class="row g-2 mb-3">
+            {% for et in event_types %}
+              <div class="col-6 col-sm-4"><div class="p-2 bg-light rounded-3 text-center small"><div>{{ et.icon }}</div><strong>{{ et.name }}</strong></div></div>
+            {% endfor %}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/events/" class="btn btn-primary btn-sm rounded-pill px-3">Explore Events</a>
+            <a href="/business/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Business Cards</a>
+            <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3" onclick="openWebQrScanner()"><i class="bi bi-qr-code-scan me-1"></i>Scan QR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 6. SUBSCRIPTION PLANS ════════════════════════════════════════════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="qrx-section-label">Transparent Pricing</span>
+      <h2 class="h3 fw-bold">Plans for Creators &amp; Businesses</h2>
+      <p class="text-muted small">Switch between monthly and yearly billing anytime. Plus 10% commission on completed campaign transactions.</p>
+    </div>
+    <div class="row g-4 mb-4">
+      {% for plan in creator_plans %}
+        <div class="col-md-4">
+          <div class="qrx-card p-4 h-100 d-flex flex-column {% if plan.code == 'creator_pro' %}border-primary border-2{% endif %}">
+            <span class="qrx-badge-soft align-self-start mb-2">Creator · {{ plan.name }}</span>
+            <div class="h2 fw-bold text-primary mb-0">₹{{ plan.price|floatformat:0 }}<span class="fs-6 text-muted">/mo</span></div>
+            {% if plan.annual_price %}<small class="text-muted mb-3">or ₹{{ plan.annual_price|floatformat:0 }}/yr</small>{% endif %}
+            <ul class="list-unstyled small mb-4">
+              {% for f in plan.features_json|slice:":4" %}<li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{{ f }}</li>{% endfor %}
+            </ul>
+            <a href="/subscriptions/checkout/{{ plan.code }}/" class="btn btn-outline-primary rounded-pill mt-auto">Choose {{ plan.name }}</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="row g-4">
+      {% for plan in business_plans %}
+        <div class="col-md-4">
+          <div class="qrx-card p-4 h-100 d-flex flex-column {% if plan.code == 'business_growth' %}border-primary border-2{% endif %}">
+            <span class="badge bg-dark rounded-pill align-self-start mb-2">Business · {{ plan.name }}</span>
+            <div class="h2 fw-bold text-dark mb-0">₹{{ plan.price|floatformat:0 }}<span class="fs-6 text-muted">/mo</span></div>
+            {% if plan.annual_price %}<small class="text-muted mb-3">or ₹{{ plan.annual_price|floatformat:0 }}/yr</small>{% endif %}
+            <ul class="list-unstyled small mb-4">
+              {% for f in plan.features_json|slice:":4" %}<li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{{ f }}</li>{% endfor %}
+            </ul>
+            <a href="/subscriptions/checkout/{{ plan.code }}/" class="btn qrx-btn-brand mt-auto">Choose {{ plan.name }}</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 7. FAQ & CTA ═════════════════════════════════════════════════════════ -->
+<section class="py-5 bg-white border-top">
+  <div class="container" style="max-width:860px;">
+    <h2 class="h3 fw-bold text-center mb-4">Frequently Asked Questions</h2>
+    <div class="qrx-card p-4 mb-3"><h3 class="h6 fw-bold mb-1">Does QRouteX ask for social media passwords?</h3><p class="small text-muted mb-0">Never. Creators add public links labeled Self-Reported until connected via official platform OAuth APIs.</p></div>
+    <div class="qrx-card p-4 mb-3"><h3 class="h6 fw-bold mb-1">Are my existing Event QR invitations still active?</h3><p class="small text-muted mb-0">Yes — every Event pass, RSVP, check-in scanner, and digital business card (`/b/&lt;slug&gt;/`) continues working unchanged.</p></div>
+    <div class="qrx-card p-4 mb-5"><h3 class="h6 fw-bold mb-1">Where is QRouteX launching first?</h3><p class="small text-muted mb-0">We are launching in Hyderabad, Telangana with our first 50 creators and 25 local businesses before expanding across India.</p></div>
+    <div class="rounded-4 p-4 p-md-5 text-center text-white" style="background:var(--qrx-gradient-hero);">
+      <h2 class="h3 fw-bold mb-2">Ready to Connect &amp; Grow?</h2>
+      <p class="opacity-85 mb-4">Join QRouteX free today as a Creator, Business Owner, or Event Host.</p>
+      <div class="d-flex justify-content-center flex-wrap gap-2">
+        <a href="/accounts/register/" class="btn btn-light rounded-pill px-4 fw-semibold">Get Started Free</a>
+        <a href="/marketplace/how-it-works/" class="btn btn-outline-light rounded-pill px-4">How It Works</a>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

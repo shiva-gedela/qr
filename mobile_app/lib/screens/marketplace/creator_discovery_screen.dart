@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../constants.dart';
 import '../../models/creator_model.dart';
 import '../../services/marketplace_service.dart';
+import '../creators/creator_profile_screen.dart';
 
 class CreatorDiscoveryScreen extends StatefulWidget {
   const CreatorDiscoveryScreen({Key? key}) : super(key: key);
@@ -143,6 +144,9 @@ class _CreatorDiscoveryScreenState extends State<CreatorDiscoveryScreen> {
                               trailing: Text(
                                 c.startingPrice != null ? 'From ₹${c.startingPrice!.toStringAsFixed(0)}' : 'Custom',
                                 style: const TextStyle(fontWeight: FontWeight.bold, color: AppConstants.successColor),
+                              ),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => CreatorProfileScreen(creator: c)),
                               ),
                             ),
                           );

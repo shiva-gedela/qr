@@ -32,6 +32,12 @@ class AuthService {
         if (data['token'] != null) {
           await prefs.setString('auth_token', data['token']);
         }
+        if (data['access'] != null) {
+          await prefs.setString('jwt_access', data['access']);
+        }
+        if (data['refresh'] != null) {
+          await prefs.setString('jwt_refresh', data['refresh']);
+        }
         UserModel? user;
         if (data['user'] != null) {
           await prefs.setString('user_data', jsonEncode(data['user']));
@@ -150,15 +156,55 @@ class AuthService {
     return null;
   }
 
+  static Future<Map<String, String>> authHeaders() async {
+    final prefs = await SharedPreferences.getInstance();
+    final jwt = prefs.getString('jwt_access');
+    final token = prefs.getString('auth_token');
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (jwt != null && jwt.isNotEmpty)
+        'Authorization': 'Bearer $jwt'
+      else if (token != null && token.isNotEmpty)
+        'Authorization': 'Token $token',
+    };
+  }
+
+  static Future<bool> refreshJwt() async {
+    final prefs = await SharedPreferences.getInstance();
+    final refresh = prefs.getString('jwt_refresh');
+    if (refresh == null || refresh.isEmpty) return false;
+    try {
+      final response = await http.post(
+        Uri.parse(AppConstants.jwtRefreshUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'refresh': refresh}),
+      ).timeout(const Duration(seconds: 8));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['access'] != null) {
+          await prefs.setString('jwt_access', data['access']);
+        }
+        if (data['refresh'] != null) {
+          await prefs.setString('jwt_refresh', data['refresh']);
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
+    final refresh = prefs.getString('jwt_refresh');
     String? revocationError;
     if (token != null) {
       try {
         final response = await http.post(
           Uri.parse(AppConstants.logoutUrl),
-          headers: {'Authorization': 'Token $token', 'Accept': 'application/json'},
+          headers: {'Authorization': 'Token $token', 'Accept': 'application/json', 'Content-Type': 'application/json'},
+          body: jsonEncode({if (refresh != null) 'refresh': refresh}),
         ).timeout(const Duration(seconds: 8));
         if (response.statusCode != 200) {
           revocationError = 'Server returned HTTP ${response.statusCode}.';
@@ -168,6 +214,8 @@ class AuthService {
       }
     }
     await prefs.remove('auth_token');
+    await prefs.remove('jwt_access');
+    await prefs.remove('jwt_refresh');
     await prefs.remove('user_data');
     await prefs.remove('is_offline_demo');
     if (revocationError != null) {

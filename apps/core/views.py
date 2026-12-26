@@ -127,12 +127,48 @@ def home(request):
         },
     ]
 
+    from apps.creators.models import CreatorCategory, CreatorProfile
+    from apps.creators.services import seed_creator_categories
+    from apps.campaigns.models import Campaign
+    from apps.subscriptions.models import SubscriptionPlan
+    from apps.subscriptions.services import seed_default_plans
+
+    if not CreatorCategory.objects.exists():
+        seed_creator_categories()
+    if SubscriptionPlan.objects.filter(audience__in=('creator', 'business')).count() < 6:
+        seed_default_plans()
+
+    featured_creators = list(
+        CreatorProfile.objects.filter(is_active=True)
+        .prefetch_related('categories', 'social_accounts', 'rate_cards')
+        .order_by('-is_featured', '-verification_status', '-rating_avg', '-created_at')[:6]
+    )
+    creator_categories = list(CreatorCategory.objects.filter(is_active=True).order_by('order', 'name')[:10])
+    open_campaigns = list(
+        Campaign.objects.filter(status='open', moderation_status='approved')
+        .select_related('business')
+        .order_by('-created_at')[:4]
+    )
+    creator_plans = list(SubscriptionPlan.objects.filter(audience='creator', is_active=True).order_by('order', 'price'))
+    business_plans = list(SubscriptionPlan.objects.filter(audience='business', is_active=True).order_by('order', 'price'))
+
     return render(request, 'core/home.html', {
         'site_name': settings.SITE_NAME,
         'event_types': event_types,
         'featured_events': featured_events,
         'popular_businesses': popular_businesses,
         'moments': moments,
+        'featured_creators': featured_creators,
+        'creator_categories': creator_categories,
+        'open_campaigns': open_campaigns,
+        'creator_plans': creator_plans,
+        'business_plans': business_plans,
+        'stats': {
+            'creators': CreatorProfile.objects.filter(is_active=True).count(),
+            'businesses': Business.objects.filter(is_active=True).count(),
+            'campaigns': Campaign.objects.filter(status__in=('open', 'in_progress')).count(),
+            'events': Event.objects.filter(is_published=True).count(),
+        },
     })
 
 

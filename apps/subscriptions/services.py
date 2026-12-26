@@ -7,6 +7,7 @@ and default tier seeding.
 
 import hmac
 import hashlib
+import logging
 import uuid
 from decimal import Decimal
 from datetime import timedelta
@@ -16,6 +17,7 @@ from django.contrib.auth import get_user_model
 
 from .models import SubscriptionPlan, Subscription, Payment, AuditLog
 
+logger = logging.getLogger('apps')
 User = get_user_model()
 
 
@@ -28,6 +30,7 @@ def get_razorpay_client():
             import razorpay
             return razorpay.Client(auth=(key_id, key_secret))
         except Exception:
+            logger.exception('Failed to initialize Razorpay client')
             return None
     return None
 
@@ -311,6 +314,7 @@ def create_razorpay_order(user, plan, billing_cycle=None):
             order = client.order.create(data=order_data)
             razorpay_order_id = order['id']
         except Exception:
+            logger.exception('Razorpay subscription order creation failed for user=%s plan=%s', user.pk, plan.code)
             razorpay_order_id = None
 
     if not razorpay_order_id:
@@ -368,6 +372,7 @@ def verify_and_activate_payment(user, razorpay_order_id, razorpay_payment_id, ra
             ).hexdigest()
             is_valid_sig = hmac.compare_digest(generated_sig, razorpay_signature)
         except Exception:
+            logger.exception('Razorpay signature HMAC verification error for order=%s', razorpay_order_id)
             is_valid_sig = False
     else:
         is_valid_sig = False

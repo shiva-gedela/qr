@@ -1,0 +1,32 @@
+{% comment %}
+Reusable Responsive Sidebar Dashboard Shell.
+Usage: include or extend with sidebar_links and dashboard_body blocks.
+{% endcomment %}
+<div class="container py-4 py-lg-5">
+  <div class="qrx-dash-shell">
+    <aside class="qrx-dash-sidebar">
+      <div class="mb-3 px-2">
+        <div class="qrx-section-label mb-0">{{ shell_label|default:'Workspace' }}</div>
+        <div class="fw-bold small text-dark">{{ user.get_full_name|default:user.email }}</div>
+      </div>
+      <nav class="d-flex flex-column gap-1">
+        <a href="/accounts/dashboard/" class="qrx-dash-link {% if request.path == '/accounts/dashboard/' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Overview</a>
+        <a href="/creators/dashboard/" class="qrx-dash-link {% if '/creators/' in request.path %}active{% endif %}"><i class="bi bi-stars"></i>Creator Hub</a>
+        <a href="/business/advertiser-dashboard/" class="qrx-dash-link {% if 'advertiser-dashboard' in request.path %}active{% endif %}"><i class="bi bi-megaphone"></i>Advertiser Hub</a>
+        <a href="/campaigns/mine/" class="qrx-dash-link {% if '/campaigns/' in request.path %}active{% endif %}"><i class="bi bi-bullseye"></i>Campaigns</a>
+        <a href="/marketplace/saved/" class="qrx-dash-link {% if '/marketplace/saved/' in request.path %}active{% endif %}"><i class="bi bi-bookmark-heart"></i>Saved Creators</a>
+        <a href="/events/" class="qrx-dash-link {% if '/events/' in request.path %}active{% endif %}"><i class="bi bi-qr-code-scan"></i>Events &amp; QR</a>
+        <a href="/business/" class="qrx-dash-link {% if request.path == '/business/' %}active{% endif %}"><i class="bi bi-shop"></i>Business Cards</a>
+        <a href="/subscriptions/history/" class="qrx-dash-link {% if '/subscriptions/' in request.path %}active{% endif %}"><i class="bi bi-receipt"></i>Billing</a>
+        {% if user.is_staff %}
+          <hr class="my-2">
+          <a href="/marketplace-admin/" class="qrx-dash-link {% if '/marketplace-admin/' in request.path %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i>Marketplace Admin</a>
+          <a href="/platform-admin/" class="qrx-dash-link {% if '/platform-admin/' in request.path %}active{% endif %}"><i class="bi bi-shield-check"></i>Platform Admin</a>
+        {% endif %}
+      </nav>
+    </aside>
+    <main>
+      {% if shell_content %}{{ shell_content }}{% endif %}
+    </main>
+  </div>
+</div>
