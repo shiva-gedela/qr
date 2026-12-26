@@ -38,7 +38,7 @@ class QRouteXApp extends StatelessWidget {
           themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeService.instance.lightTheme,
           darkTheme: ThemeService.instance.darkTheme,
-          initialRoute: '/',
+          initialRoute: '/splash',
           routes: {
             '/': (_) => const HomeScreen(),
             '/splash': (_) => const SplashScreen(),
